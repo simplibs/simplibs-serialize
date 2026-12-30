@@ -1,31 +1,25 @@
-from .closest_failure import closest_failure
-from .has_default import has_default
-from .is_alias_annotation import is_alias_annotation
-from .is_exact_type_match import is_exact_type_match
-from .is_rule_like import is_rule_like
-from .key_candidates import key_candidates
-from .name_json_type import name_json_type
-from .resolve_type_hints import resolve_type_hints
+from ._tools import closest_failure
+from ._tools import has_default
+from ._tools import is_alias_annotation
+from ._tools import is_exact_type_match
+from ._tools import is_rule_like
+from ._tools import key_candidates
+from ._tools import name_json_type
+from ._tools import resolve_type_hints
+from ._tools import substitute_type_vars
+from ._tools import type_var_fallback
 
 
 _DESIGN_NOTES = """
 # Deserializer Helpers Sub-Package
 
 ## Purpose
-Small private helpers of the way back: the pieces that are not a decision of their
-own. What both directions need is in `logic/_helpers`.
+Everything that serves the main logic of `deserializer/` and is not a builder, an encoder, a
+shape or a check. The rest of the domain imports from here.
 
 ## Internal Components Registry
 
-| Component             | Type     | Description                                                              |
-| :-------------------- | :------- | :----------------------------------------------------------------------- |
-| `closest_failure`     | Function | Of several failed union members, the one that got deepest into the data. |
-| `has_default`         | Function | May this dataclass field be left out of the constructor call.            |
-| `is_alias_annotation` | Function | `NewType`, `type` alias or `TypeVar`.                                    |
-| `is_exact_type_match` | Function | The tie-breaker of a union: the data is exactly the member's primitive.  |
-| `is_rule_like`        | Function | Is an item of `Annotated` metadata a rule or a predicate.                |
-| `key_candidates`      | Function | What a JSON key text might stand for (`"1"` → `1`, `"true"` → `True`).   |
-| `name_json_type`      | Function | The JSON kind of a value in a few words, for cards.                      |
-| `resolve_type_hints`  | Function | The real types of a class's fields, type variables filled in.            |
-| `substitute_type_vars`| Function | Used by `resolve_type_hints`; not imported from outside this folder.     |
+| Component | Type   | Description                                  |
+| :-------- | :----- | :------------------------------------------- |
+| `_tools`  | Folder | The small functions the logic calls.         |
 """

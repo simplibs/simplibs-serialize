@@ -16,7 +16,6 @@ class Point:
 
 
 def test_deserialize_contract(subtests) -> None:
-    """Verify the execution and construction contract of the Deserialize action."""
     assert_action(
         subtests,
         Deserialize(annotation=Point),

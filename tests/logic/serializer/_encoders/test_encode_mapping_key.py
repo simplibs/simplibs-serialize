@@ -6,7 +6,7 @@ import pytest
 from simplibs.exception import SimpleException
 
 from simplibs.serialize import SerializationError
-from simplibs.serialize.logic.serializer._classes import SerializeContext
+from simplibs.serialize.logic.serializer._types import SerializeContext
 from simplibs.serialize.logic.serializer._encoders import encode_mapping_key, encode_value
 
 

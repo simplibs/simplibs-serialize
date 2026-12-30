@@ -24,5 +24,5 @@ annotation is required configuration; `strict` is the other option.
 
 ## One Annotation per Action
 The annotation does not flow with the data, because a pipeline carries one
-value. `ForEach(Deserialize(annotation=Item))` covers a list of items.
+value. `for_each(action=Deserialize(annotation=Item))` covers a list of items.
 """

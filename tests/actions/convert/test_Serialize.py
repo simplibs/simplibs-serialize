@@ -20,7 +20,6 @@ class Unknown:
 
 
 def test_serialize_contract(subtests) -> None:
-    """Verify the execution and construction contract of the Serialize action."""
     assert_action(
         subtests,
         Serialize(),

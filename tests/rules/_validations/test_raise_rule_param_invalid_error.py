@@ -14,8 +14,6 @@ _CASES = [
 def test_raise_rule_param_invalid_error_contract(
     subtests, rule_name, param_name, value, expected, extra, wrapped
 ) -> None:
-    """Verify raise_rule_param_invalid_error produces a well-formed ParamError card."""
-
     def raising_wrapper(target_rule):
         raise_rule_param_invalid_error(target_rule, param_name, value, expected, **extra)
 

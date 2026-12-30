@@ -1,7 +1,7 @@
 from typing import Any, NoReturn
 # Outers
 from ....exceptions import DeserializationError
-from ..._common_helpers import format_location, Location
+from ..._commons import format_location, Location
 
 
 def raise_rule_failed_error(
@@ -30,7 +30,7 @@ def raise_rule_failed_error(
         value=value,
         problem=f"The value {value!r} does not satisfy the rule: {required}.",
         expected=str(required),
-        how_to_fix=("Correct the data so that it satisfies the rule of the type.",),
+        how_to_fix="Correct the data so that it satisfies the rule of the type.",
         exception=ValueError,
     )
 

@@ -118,9 +118,28 @@ def test_an_unknown_key_is_ignored_when_not_strict():
 
 # ---------- nan is read ----------
 
-def test_nan_and_infinity_are_read_as_float_json_accepts_them():
-    assert math.isnan(from_json("NaN", float))
-    assert from_json("[Infinity, -Infinity]", list[float]) == [math.inf, -math.inf]
+def test_nan_and_infinity_are_read_when_allowed() -> None:
+    assert math.isnan(from_json("NaN", float, allow_nan=True))
+    assert from_json("[Infinity, -Infinity]", list[float], allow_nan=True) == [math.inf, -math.inf]
+
+
+@pytest.mark.parametrize("text", ["NaN", "Infinity", "-Infinity"])
+def test_a_non_finite_constant_is_refused_by_default(text: str) -> None:
+    with pytest.raises(DeserializationError) as caught:
+        from_json(text, float)
+
+    assert caught.value.error_name == "DESERIALIZE_NON_FINITE_NUMBER"
+
+
+def test_a_repeated_key_is_refused_when_strict() -> None:
+    with pytest.raises(DeserializationError) as caught:
+        from_json('{"a": {"b": 1, "b": 2}}', dict)
+
+    assert caught.value.error_name == "DESERIALIZE_DUPLICATE_JSON_KEY"
+
+
+def test_the_last_of_two_keys_wins_when_not_strict() -> None:
+    assert from_json('{"a": 1, "a": 2}', dict, strict=False) == {"a": 2}
 
 
 def test_an_unsupported_annotation_is_a_card():

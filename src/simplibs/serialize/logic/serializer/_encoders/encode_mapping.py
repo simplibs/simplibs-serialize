@@ -1,8 +1,8 @@
 from collections.abc import Mapping
 from typing import Any
 # Outers
-from ..._common_helpers import Location
-from .._classes import SerializeContext
+from ..._commons import Location
+from .._types import SerializeContext
 from .._validations import raise_duplicate_key_error
 # Inners
 from .encode_mapping_key import encode_mapping_key

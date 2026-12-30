@@ -8,7 +8,7 @@ _DESIGN_NOTES = """
 ## Purpose
 The way out: Python object → structure of `None`, `bool`, `int`, `float`, `str`, `list`
 and `dict`. It never imports the way back (`deserializer`); what both share is in
-`logic/_helpers` and `logic/_constants`.
+`logic/_commons` and `logic/_constants`.
 
 ## Internal Components Registry
 
@@ -16,7 +16,7 @@ and `dict`. It never imports the way back (`deserializer`); what both share is i
 | :---------------- | :------- | :------------------------------------------------------------------- |
 | `serialize`       | Function | Turns any supported object into a JSON-compatible structure.         |
 | `is_serializable` | Function | Dry run of `serialize`: True if it would succeed, False otherwise.   |
-| `_classes`        | Package  | `SerializeContext` — what one `serialize` call carries along.        |
+| `_types`        | Package  | `SerializeContext` — what one `serialize` call carries along.        |
 | `_encoders`       | Package  | One encoder per kind of value, plus the dispatcher.                  |
 | `_helpers`        | Package  | Set ordering and primitive conversion.                               |
 | `_validations`    | Package  | Diagnostic raisers for everything that can go wrong on the way out.  |

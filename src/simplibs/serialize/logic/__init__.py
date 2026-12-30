@@ -12,9 +12,9 @@ All the code that does the work, one folder per domain. The layout follows
 
 | Folder         | Type    | Description                                                                              |
 | :------------- | :------ | :--------------------------------------------------------------------------------------- |
-| `commons`      | Package | Only what the outside world uses too: the exceptions and the types of signatures.        |
+| `commons`      | Package | What the logic shares and `rules/` uses too: `describe_annotation`.                      |
+| `_commons`     | Package | Private: what both directions share — `Location`, `format_location`, field options, ... |
 | `_constants`   | Package | Private: the fixed words and groups — JSON primitives, the location root, field options. |
-| `_helpers`     | Package | Private: what both directions share — `Location`, `format_location`, field options, ... |
 | `registry`     | Package | The table of types known by heart, and `register_type` / `unregister_type` to extend it. |
 | `fields`       | Package | `serialized_field` — a dataclass field with an alias or excluded from the data.          |
 | `serializer`   | Package | The way out: `serialize` and `is_serializable`, with their encoders.                     |
@@ -24,18 +24,23 @@ All the code that does the work, one folder per domain. The layout follows
 ## Direction of Dependencies
 Each folder may use only the ones above it in this list:
 
-* `commons`, `_constants` and `_helpers` use nothing of the library but each other
-  (`_helpers` uses `_constants`).
+* `commons`, `_commons` and `_constants` use nothing of the library but each other
+  and the exceptions.
 * `registry` and `fields` use those three.
 * `serializer` and `deserializer` use all of those — and **never each other**.
-  Everything both directions need lives in `_helpers` or `_constants`, not in one of them.
+  Everything both directions need lives in `_commons` or `_constants`, not in one of them.
 * `json_io` is the only folder that uses `serializer` and `deserializer`, and
   the only one that touches `simplibs-file`.
 
-## Private Folders
-A leading underscore means "not for the outside". Inside every package the same names
-mean the same thing: `_helpers` (small functions), `_validations` (the `raise_*` cards),
-`_classes` (state objects), `_constants` (fixed tables).
+## The Kinds of Folders
+A leading underscore means "not for the outside": `_helpers` (what serves one domain,
+with its small functions in `_tools/`), `_validations` (the `raise_*` cards), `_types`
+(state objects), `_constants` (fixed tables).
+
+## Families
+`_builders`, `_encoders` and `_handlers` are families: many files of one shape, chosen
+by one table. Each lies directly in its domain, without a `_helpers/` around it, so the
+path to a builder or an encoder stays short and its name says what it holds.
 
 ## Why Two Directions Are Two Folders
 The way out decides by the value in hand (`_encoders`), the way back by the

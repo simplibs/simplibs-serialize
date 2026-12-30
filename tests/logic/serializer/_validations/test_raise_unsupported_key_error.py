@@ -18,8 +18,6 @@ _KEYS = [
 @pytest.mark.parametrize("location, label", _LOCATIONS)
 @pytest.mark.parametrize("key, type_name", _KEYS)
 def test_raise_unsupported_key_error_contract(subtests, key, type_name, location, label) -> None:
-    """Verify raise_unsupported_key_error produces a well-formed SerializationError card."""
-
     def raising_wrapper(target_location):
         raise_unsupported_key_error(target_location, key)
 

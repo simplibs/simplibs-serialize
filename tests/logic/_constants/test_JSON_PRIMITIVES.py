@@ -18,8 +18,6 @@ def test_does_not_contain_anything_else(cls):
 
 
 def test_a_subclass_is_not_a_primitive():
-    """The exact type is compared, so a `str` subclass is not let through as plain text."""
-
     class Name(str):
         pass
 

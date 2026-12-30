@@ -23,5 +23,5 @@ when you write a handler or a wrapper around `serialize`.
 | `TargetType`  | Alias | What `deserialize` accepts as its target: a class or a typing construct.              |
 
 `Location` (the path to a value) is not here: nobody outside the library writes it, so
-it is a private helper (`logic/_helpers`).
+it is a private helper (`logic/_commons`).
 """

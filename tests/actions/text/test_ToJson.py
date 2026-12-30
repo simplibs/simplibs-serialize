@@ -19,7 +19,6 @@ class Unknown:
 
 
 def test_to_json_contract(subtests) -> None:
-    """Verify the execution and construction contract of the ToJson action."""
     assert_action(
         subtests,
         ToJson(indent=None),

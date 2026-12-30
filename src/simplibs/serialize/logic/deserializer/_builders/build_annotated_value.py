@@ -1,8 +1,8 @@
 from typing import Any, get_args
 from simplibs.validate import validate
 # Outers
-from ..._common_helpers import Location
-from .._classes import DeserializeContext
+from ..._commons import Location
+from .._types import DeserializeContext
 from .._helpers import is_rule_like
 from .._validations import raise_build_failed_error, raise_rule_failed_error
 

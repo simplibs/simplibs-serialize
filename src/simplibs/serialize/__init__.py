@@ -46,8 +46,8 @@ signatures. `logic` is plumbing and is imported from the root, not by path.
 | Hints      | `TargetType`, `ToHandler`, `FromHandler`                         |
 
 ## Layout
-Four folders and nothing else: `logic` (all the functions), `actions`, `rules` and
-`testing` (the layers built on top of them).
+`exceptions`, `annotations` (the types for signatures), `logic` (all the functions),
+and `actions`, `rules`, `testing` (the layers built on top of them).
 
 ## Not Exported From the Root
 `actions`, `rules` and `testing` are domain packages: they are imported through their own

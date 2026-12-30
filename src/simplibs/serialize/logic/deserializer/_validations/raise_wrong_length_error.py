@@ -1,7 +1,8 @@
 from typing import Any, NoReturn
 # Outers
 from ....exceptions import DeserializationError
-from ..._common_helpers import describe_annotation, format_location, Location
+from ...commons import describe_annotation
+from ..._commons import format_location, Location
 
 
 def raise_wrong_length_error(
@@ -29,7 +30,7 @@ def raise_wrong_length_error(
         value=data,
         problem=f"Got {len(data)} items, but {describe_annotation(annotation)} needs {wanted}.",
         expected=wanted,
-        how_to_fix=("Add or remove items so that the list has the length the type needs.",),
+        how_to_fix="Add or remove items so that the list has the length the type needs.",
         exception=ValueError,
     )
 

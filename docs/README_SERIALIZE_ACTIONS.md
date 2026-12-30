@@ -68,14 +68,14 @@ exactly as `simplibs-file` does:
 
 Rule of thumb: a **single** target fed by a changing object is `DumpJsonFile`
 (`... >> DumpJsonFile(path=target)`); the **same** object written to many targets is
-`DumpJsonFileTo` (`ForEach(DumpJsonFileTo(obj=Settings()))`).
+`DumpJsonFileTo` (`for_each(action=DumpJsonFileTo(obj=Settings()))`).
 
 ## One annotation per action
 
 The annotation does not flow with the data, because a pipeline carries **one** value. So
 `Deserialize`, `FromJson` and `LoadJsonFile` take it as a **required option**, and one action builds
-one type. For a list of items, wrap it: `ForEach(Deserialize(annotation=Item))`; for a list of
-files, `ForEach(LoadJsonFile(annotation=Config))`.
+one type. For a list of items, wrap it: `for_each(action=Deserialize(annotation=Item))`; for a list of
+files, `for_each(action=LoadJsonFile(annotation=Config))`.
 
 ## What changes the disk
 
@@ -141,7 +141,7 @@ be awaited the same way.
 
 * [`DumpJsonFileTo`](#dumpjsonfileto)
 
-[⬅️ Back to main README](../README.md#-actions--pipeline-steps)
+[⬅️ Back to main README](../README.md#️-actions--pipeline-steps)
 
 ---
 
@@ -210,7 +210,7 @@ Deserialize(annotation=Point)({"x": 1, "y": 2})                 # -> Point(x=1, 
 Deserialize(annotation=list[date])(["2024-01-02"])              # -> [date(2024, 1, 2)]
 Deserialize(annotation=Point, strict=False)({"x": 1, "y": 2, "z": 3})   # -> Point(x=1, y=2)
 
-items = ForEach(Deserialize(annotation=Item))                   # one annotation, many values
+items = for_each(action=Deserialize(annotation=Item))                   # one annotation, many values
 Deserialize()                                                   # -> raises: TypeError (annotation is required)
 ```
 
@@ -285,7 +285,8 @@ Wraps [`from_json`](logic/README_SERIALIZE_JSON_IO.md#from_json) — builds the 
 **Constructor options:**
 
 * `annotation` (*TargetType*, **required**): What to build.
-* `strict` (*bool*, default `True`): Unknown keys are an error.
+* `strict` (*bool*, default `True`): Unknown keys and keys repeated in the JSON are an error.
+* `allow_nan` (*bool*, default `False`): If `False`, `NaN` and `Infinity` are an error.
 
 **Main input:** JSON text or UTF-8 bytes (`json_str`). **Returns:** an object of `annotation`.
 
@@ -370,13 +371,14 @@ DumpJsonFile = create_action(
 ### `LoadJsonFile`
 
 Wraps [`load_json_file`](logic/README_SERIALIZE_JSON_IO.md#load_json_file) — reads the file flowing
-in and builds the configured `annotation`. Typically `ForEach(LoadJsonFile(annotation=Config))` over
+in and builds the configured `annotation`. Typically `for_each(action=LoadJsonFile(annotation=Config))` over
 a list of paths: each file becomes a typed object, with its rules checked.
 
 **Constructor options:**
 
 * `annotation` (*TargetType*, **required**): What to build.
-* `strict` (*bool*, default `True`): Unknown keys are an error.
+* `strict` (*bool*, default `True`): Unknown keys and keys repeated in the JSON are an error.
+* `allow_nan` (*bool*, default `False`): If `False`, `NaN` and `Infinity` are an error.
 * `encoding` (*EncodingName*, default `"utf-8-sig"`): The text encoding; the default tolerates a BOM.
 * `errors` (*EncodingErrors*, default `"strict"`): How to treat bytes the encoding cannot decode.
 
@@ -387,7 +389,7 @@ a list of paths: each file becomes a typed object, with its rules checked.
 ```python
 LoadJsonFile(annotation=Config)("config.json")                    # -> Config(port=8080, ...)
 
-configs = CollectFiles(include_filter=HasSuffix(".json")) >> ForEach(LoadJsonFile(annotation=Config))
+configs = CollectFiles(include_filter=HasSuffix(".json")) >> for_each(action=LoadJsonFile(annotation=Config))
 # -> [Config(...), Config(...)]    (a list of paths in, a list of typed objects out)
 
 LoadJsonFile(annotation=Config)("missing.json")                   # -> raises: NotFoundError
@@ -435,7 +437,7 @@ Wraps [`dump_json_file`](logic/README_SERIALIZE_JSON_IO.md#dump_json_file) — w
 ```python
 DumpJsonFileTo(obj=Settings())("a/settings.json")                 # -> Path('<cwd>/a/settings.json')
 
-ForEach(DumpJsonFileTo(obj=Settings(), sort_keys=True))(["a/s.json", "b/s.json"])
+for_each(action=DumpJsonFileTo(obj=Settings(), sort_keys=True))(["a/s.json", "b/s.json"])
 # -> [Path('<cwd>/a/s.json'), Path('<cwd>/b/s.json')]
 ```
 
@@ -459,4 +461,4 @@ DumpJsonFileTo = create_action(
 
 ---
 
-[⬅️ Back to main README](../README.md#-actions--pipeline-steps)
+[⬅️ Back to main README](../README.md#️-actions--pipeline-steps)

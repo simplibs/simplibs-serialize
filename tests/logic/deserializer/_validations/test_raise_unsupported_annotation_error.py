@@ -24,8 +24,6 @@ _ANNOTATIONS = [
 @pytest.mark.parametrize("location, label", _LOCATIONS)
 @pytest.mark.parametrize("annotation", _ANNOTATIONS)
 def test_raise_unsupported_annotation_error_contract(subtests, annotation, location, label) -> None:
-    """Verify raise_unsupported_annotation_error produces a well-formed DeserializationError card."""
-
     def raising_wrapper(target_location):
         raise_unsupported_annotation_error(target_location, annotation)
 

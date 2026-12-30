@@ -18,9 +18,7 @@ def raise_not_registrable_type_error(
         value=type_,
         problem=f"{type_!r} is not a type, so no data could ever be matched to it.",
         expected="A class, a subscripted annotation such as `list[int]`, or a `NewType`.",
-        how_to_fix=(
-            "Pass the class itself (`Point`), not an instance or its name as a string.",
-        ),
+        how_to_fix="Pass the class itself (`Point`), not an instance or its name as a string.",
         exception=TypeError,
     )
 

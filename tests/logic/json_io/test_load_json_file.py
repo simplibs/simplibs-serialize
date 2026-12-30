@@ -122,3 +122,23 @@ def test_what_dump_json_file_writes_load_json_file_reads_back(tmp_path):
     dump_json_file(path, original)
 
     assert load_json_file(path, Config) == original
+
+
+def test_a_non_finite_number_is_read_only_when_allowed(tmp_path) -> None:
+    path = tmp_path / "n.json"
+    path.write_text("[Infinity]", encoding="utf-8")
+
+    assert load_json_file(path, list[float], allow_nan=True) == [float("inf")]
+    with pytest.raises(ConversionError) as caught:
+        load_json_file(path, list[float])
+    assert caught.value.error_name == "FILE_JSON_DECODE_FAILED"
+
+
+def test_a_repeated_key_follows_strict(tmp_path) -> None:
+    path = tmp_path / "d.json"
+    path.write_text('{"a": 1, "a": 2}', encoding="utf-8")
+
+    assert load_json_file(path, dict, strict=False) == {"a": 2}
+    with pytest.raises(ConversionError) as caught:
+        load_json_file(path, dict)
+    assert caught.value.error_name == "FILE_JSON_DUPLICATE_KEY"

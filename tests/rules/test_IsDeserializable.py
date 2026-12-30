@@ -9,7 +9,7 @@ from simplibs.rules.testing.asserts.assert_rule_param_error import assert_rule_p
 from simplibs.rules.testing.asserts.assert_rule_slots import assert_rule_slots
 
 from simplibs.serialize import DeserializationError
-from simplibs.serialize.logic._common_helpers import describe_annotation
+from simplibs.serialize.logic.commons import describe_annotation
 from simplibs.serialize.rules import IsDeserializable
 
 
@@ -106,14 +106,17 @@ def test_strict_decides_about_unknown_keys() -> None:
 def test_the_annotation_is_not_checked_when_the_rule_is_built() -> None:
     rule = IsDeserializable(5)
 
-    assert rule.is_valid({"x": 1}) is False
+    with pytest.raises(DeserializationError):
+        rule.is_valid({"x": 1})
 
 
-def test_an_unsupported_annotation_accepts_nothing() -> None:
+def test_an_unsupported_annotation_is_an_error_when_the_rule_is_used() -> None:
     rule = IsDeserializable(complex)
 
-    assert rule.is_valid(1) is False
-    assert rule.build_exception(1).__cause__.error_name == "DESERIALIZE_UNSUPPORTED_ANNOTATION"
+    with pytest.raises(DeserializationError) as caught:
+        rule.is_valid(1)
+
+    assert caught.value.error_name == "DESERIALIZE_UNSUPPORTED_ANNOTATION"
 
 
 def test_a_rule_inside_annotated_decides_too() -> None:

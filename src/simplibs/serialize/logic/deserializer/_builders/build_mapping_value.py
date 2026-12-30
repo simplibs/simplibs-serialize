@@ -1,12 +1,12 @@
 from collections.abc import Mapping
 from typing import Any, get_args, get_origin
 # Outers
-from ..._common_helpers import Location
-from .._classes import DeserializeContext
+from ..._commons import Location
+from .._types import DeserializeContext
 from .._validations import raise_build_failed_error, raise_key_collision_error, raise_wrong_type_error
 # Inners
 from .build_mapping_key import build_mapping_key
-from .constants import MAPPING_FACTORIES
+from ._constants import MAPPING_FACTORIES
 
 
 def build_mapping_value(

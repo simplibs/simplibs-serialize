@@ -1,7 +1,7 @@
 from typing import Any, NoReturn
 # Outers
 from ....exceptions import DeserializationError
-from ..._common_helpers import format_location, Location
+from ..._commons import format_location, Location
 
 
 def raise_unsupported_annotation_error(

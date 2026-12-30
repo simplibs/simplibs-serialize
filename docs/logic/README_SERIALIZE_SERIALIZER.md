@@ -115,7 +115,8 @@ for whenever something has to leave your program as data.
 * `SerializationError` (`SERIALIZE_DUPLICATE_KEY`): Two entries would be written under one key.
 * `SerializationError` (`SERIALIZE_UNSUPPORTED_KEY`): A key has no text form (a tuple, for example).
 * `SerializationError` (`SERIALIZE_HANDLER_FAILED`): A handler (or `default`) raised an exception of its own.
-* `SerializationError` (`SERIALIZE_TOO_DEEP`): The nesting never ends or exceeds the interpreter's limit.
+* `SerializationError` (`SERIALIZE_TOO_DEEP`): The nesting never ends or exceeds the interpreter's limit (with default settings roughly 250 nested containers).
+* `SerializationError` (`SERIALIZE_NUMBER_TOO_LARGE`): A huge integer must be turned into text (a key, a mixed set).
 * `ParamError` (`SERIALIZE_INVALID_FIELD_OPTIONS`): A dataclass field carries broken `metadata` options.
 
 **Example usage:**
@@ -441,6 +442,7 @@ names start with `SERIALIZE_`. The `label` of a card is the location (`$.servers
 | `SERIALIZE_DUPLICATE_KEY`       | `SerializationError` | `ValueError` | `encode_mapping`, `encode_dataclass` | Two keys (or aliases) become the same text |
 | `SERIALIZE_HANDLER_FAILED`      | `SerializationError` | `ValueError` | `encode_with_handler` | A handler or `default` raised an exception (kept as cause) |
 | `SERIALIZE_TOO_DEEP`            | `SerializationError` | `ValueError` | `serialize`         | `RecursionError` — nesting beyond the interpreter's limit    |
+| `SERIALIZE_NUMBER_TOO_LARGE`    | `SerializationError` | `ValueError` | `encode_mapping_key`, `encode_items`, `to_json` | An integer over `sys.get_int_max_str_digits()` must become text |
 | `SERIALIZE_INVALID_FIELD_OPTIONS` | `ParamError`       | `ValueError` | `encode_dataclass` (via `get_field_options`) | A field's `metadata` options are broken |
 
 [▲ Back to top](#-table-of-contents)

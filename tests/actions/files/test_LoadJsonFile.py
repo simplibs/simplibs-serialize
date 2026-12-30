@@ -24,7 +24,6 @@ def _write(path: Path, content: str | bytes) -> Path:
 
 
 def test_load_json_file_contract(subtests, tmp_path) -> None:
-    """Verify the execution and construction contract of the LoadJsonFile action."""
     good = _write(tmp_path / "good.json", '{"x": 1, "y": 2}')
     broken = _write(tmp_path / "broken.json", '{"x": 1,}')
     wrong_shape = _write(tmp_path / "wrong.json", '{"x": "a", "y": 2}')

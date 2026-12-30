@@ -2,7 +2,7 @@
 
 The `testing` package holds one function for **the one property every serializable type must
 have**: what goes out comes back unchanged. If your project registers its own types with
-[`register_type`](../logic/README_SERIALIZE_REGISTRY.md), or declares dataclasses with aliases and
+[`register_type`](logic/README_SERIALIZE_REGISTRY.md), or declares dataclasses with aliases and
 exclusions, this is the test you want most — and it is one call.
 
 ```python
@@ -54,7 +54,7 @@ first failure is the one to read.
 
 * [`assert_round_trip`](#assert_round_trip)
 
-[⬅️ Back to main README](../../README.md#-testing--test-your-own-types)
+[⬅️ Back to main README](../README.md#-testing--test-your-own-types)
 
 ---
 
@@ -164,4 +164,4 @@ if check_json:
 
 ---
 
-[⬅️ Back to main README](../../README.md#-testing--test-your-own-types)
+[⬅️ Back to main README](../README.md#-testing--test-your-own-types)

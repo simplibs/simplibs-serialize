@@ -1,7 +1,8 @@
 from typing import Any, NoReturn
 # Outers
 from ....exceptions import DeserializationError
-from ..._common_helpers import describe_annotation, format_location, Location
+from ...commons import describe_annotation
+from ..._commons import format_location, Location
 
 
 def raise_invalid_key_error(
@@ -25,7 +26,7 @@ def raise_invalid_key_error(
         value=key,
         problem=f"The key {key!r} cannot be read as {wanted}.",
         expected=f"A key that is a valid {wanted}, written as text.",
-        how_to_fix=("Correct the key in the data, or change the key type of the annotation.",),
+        how_to_fix="Correct the key in the data, or change the key type of the annotation.",
         exception=ValueError,
     )
 

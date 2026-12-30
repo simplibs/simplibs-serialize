@@ -4,7 +4,7 @@ from simplibs.rules import Rule
 from ..annotations import TargetType
 from ..exceptions import DeserializationError
 from ..logic.deserializer import deserialize, is_deserializable
-from ..logic._common_helpers import describe_annotation
+from ..logic.commons import describe_annotation
 # Inners
 from ._validations import raise_rule_param_invalid_error
 
@@ -105,8 +105,9 @@ One definition of "deserializable": the function. The rule only wraps it.
 (with its `$.servers[2].port` location) as the cause of the card.
 
 ## Parameters
-`annotation` is the first parameter and is not checked: any annotation is
-acceptable to the rule, an unsupported one simply never fits. `strict` is validated by hand.
+`annotation` is the first parameter and is not checked when the rule is built. An
+unsupported annotation is a mistake in the code, so its `DeserializationError` comes
+out of `is_valid` instead of `False`. `strict` is validated by hand.
 
 ## Description
 `describe()` returns "data for <annotation>", where the annotation is described

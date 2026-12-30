@@ -2,8 +2,8 @@ import math
 from typing import Any
 # Outers
 from ..._constants import JSON_PRIMITIVES
-from ..._common_helpers import Location
-from .._classes import SerializeContext
+from ..._commons import Location
+from .._types import SerializeContext
 from .._validations import raise_circular_reference_error, raise_non_finite_number_error
 # Inners
 from .encode_structure import encode_structure

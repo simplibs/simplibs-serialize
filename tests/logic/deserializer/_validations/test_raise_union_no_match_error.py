@@ -1,7 +1,7 @@
 import pytest
 from simplibs.exception.testing import assert_exception_function
 from simplibs.serialize import DeserializationError
-from simplibs.serialize.logic._common_helpers import describe_annotation
+from simplibs.serialize.logic.commons import describe_annotation
 from simplibs.serialize.logic.deserializer._validations import raise_union_no_match_error
 
 
@@ -23,7 +23,6 @@ _CASES = [
 def test_raise_union_no_match_error_contract(
     subtests, has_closest, annotation, data, kind, location, label
 ) -> None:
-    """Verify raise_union_no_match_error produces a well-formed DeserializationError card."""
     wanted = describe_annotation(annotation)
     closest = DeserializationError(message="the closest failure") if has_closest else None
 

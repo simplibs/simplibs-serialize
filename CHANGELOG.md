@@ -7,6 +7,51 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.0.0] - 2026-12-30
+
+The first stable release.
+
+### 🐛 Fixed
+
+* With `simplibs-file` 1.0.0, `load_json_file` could not read `NaN` written by `dump_json_file`.
+* **Inherited generic fields are type-checked.** With `class IntBox(Box[int])` the field inherited
+  from `Box` accepted any value. The same held for `NamedTuple` and `TypedDict` parents (for
+  `TypedDict` from Python 3.12).
+* **Unions of recursive dataclasses no longer take exponential time** in strict mode: the keys are
+  checked before any value is built. As a consequence, a missing or unknown key is reported before
+  a wrong value inside the same object.
+* A huge integer (over the interpreter's digit limit) raised a bare `ValueError`; it is now
+  `SERIALIZE_NUMBER_TOO_LARGE`.
+* A docstring typo in `deserialize`.
+* The pipeline examples used `ForEach`, which `simplibs-actions` 1.x calls `for_each`.
+
+### ✨ Added
+
+* `from_json` and `load_json_file` take `allow_nan`.
+* Error names `DESERIALIZE_DUPLICATE_JSON_KEY`, `DESERIALIZE_NON_FINITE_NUMBER`.
+* Subscripted generic `type` aliases (`Pair[int]`) can be deserialized.
+* Error names `DESERIALIZE_DUPLICATE_FIELD`, `DESERIALIZE_INIT_VAR`, `SERIALIZE_NUMBER_TOO_LARGE`.
+
+### 🔄 Changed (behavior changes)
+
+* `from_json` refuses `NaN` and `Infinity` unless `allow_nan=True`.
+* With `strict=True`, `from_json` and `load_json_file` refuse a repeated key in a JSON object.
+* Requires `simplibs-exception` 1.5.1, `simplibs-rules` 1.2.0, `simplibs-validate` 1.3.1,
+  `simplibs-actions` 1.2.0, `simplibs-file` 1.0.0, `simplibs-path` 1.0.0, `simplibs-sentinels` 1.0.0.
+* Private folders renamed to match the guide; the public API is unchanged.
+* A constrained `TypeVar("T", int, str)` is read as `int | str`; before, anything passed.
+* `is_deserializable` and `IsDeserializable` raise `DESERIALIZE_UNSUPPORTED_ANNOTATION` instead of
+  answering `False` for an annotation nothing can build.
+* A dataclass with two fields under one name is refused when read, as it already is when written.
+* A required `InitVar`, or an `InitVar` in strict data, has a card of its own. `InitVar` stays
+  unsupported.
+
+### 📝 Documentation
+
+* Limits are described: nesting depth, very large `timedelta`, `__post_init__` in unions.
+
+---
+
 ## [0.1.1] - 2026-11-18
 
 ### 🔄 Changed
@@ -107,7 +152,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 #### Exceptions
 
 * `SerializeError` (a `ConversionError`), the root of the library's errors, with `SerializationError` and `DeserializationError` below it; all are exported from `simplibs.serialize`
-* Error names: `DESERIALIZE_BUILD_FAILED`, `DESERIALIZE_DATA_TOO_DEEP`, `DESERIALIZE_INVALID_JSON`, `DESERIALIZE_INVALID_KEY`, `DESERIALIZE_KEY_COLLISION`, `DESERIALIZE_LITERAL_MISMATCH`, `DESERIALIZE_MISSING_FIELD`, `DESERIALIZE_RULE_FAILED`, `DESERIALIZE_UNION_AMBIGUOUS`, `DESERIALIZE_UNION_NO_MATCH`, `DESERIALIZE_UNKNOWN_FIELD`, `DESERIALIZE_UNSUPPORTED_ANNOTATION`, `DESERIALIZE_WRONG_LENGTH`, `DESERIALIZE_WRONG_TYPE`, `IS_DESERIALIZABLE_ERROR`, `IS_SERIALIZABLE_ERROR`, `RULE_PARAM_INVALID`, `SERIALIZE_CIRCULAR_REFERENCE`, `SERIALIZE_DUPLICATE_KEY`, `SERIALIZE_HANDLER_FAILED`, `SERIALIZE_INVALID_FIELD_OPTIONS`, `SERIALIZE_NON_FINITE_NUMBER`, `SERIALIZE_REGISTER_NO_HANDLER`, `SERIALIZE_REGISTER_NOT_A_TYPE`, `SERIALIZE_REGISTER_TO_FUNC_NEEDS_CLASS`, `SERIALIZE_REGISTER_UNHASHABLE_TYPE`, `SERIALIZE_TOO_DEEP`, `SERIALIZE_UNSUPPORTED_KEY`, `SERIALIZE_UNSUPPORTED_TYPE`            <!-- EVERY name from the code, no more, no less -->
+* Error names: `DESERIALIZE_BUILD_FAILED`, `DESERIALIZE_DATA_TOO_DEEP`, `DESERIALIZE_INVALID_JSON`, `DESERIALIZE_INVALID_KEY`, `DESERIALIZE_KEY_COLLISION`, `DESERIALIZE_LITERAL_MISMATCH`, `DESERIALIZE_MISSING_FIELD`, `DESERIALIZE_RULE_FAILED`, `DESERIALIZE_UNION_AMBIGUOUS`, `DESERIALIZE_UNION_NO_MATCH`, `DESERIALIZE_UNKNOWN_FIELD`, `DESERIALIZE_UNSUPPORTED_ANNOTATION`, `DESERIALIZE_WRONG_LENGTH`, `DESERIALIZE_WRONG_TYPE`, `IS_DESERIALIZABLE_ERROR`, `IS_SERIALIZABLE_ERROR`, `RULE_PARAM_INVALID`, `SERIALIZE_CIRCULAR_REFERENCE`, `SERIALIZE_DUPLICATE_KEY`, `SERIALIZE_HANDLER_FAILED`, `SERIALIZE_INVALID_FIELD_OPTIONS`, `SERIALIZE_NON_FINITE_NUMBER`, `SERIALIZE_REGISTER_NO_HANDLER`, `SERIALIZE_REGISTER_NOT_A_TYPE`, `SERIALIZE_REGISTER_TO_FUNC_NEEDS_CLASS`, `SERIALIZE_REGISTER_UNHASHABLE_TYPE`, `SERIALIZE_TOO_DEEP`, `SERIALIZE_UNSUPPORTED_KEY`, `SERIALIZE_UNSUPPORTED_TYPE`
 
 #### Package Layout
 

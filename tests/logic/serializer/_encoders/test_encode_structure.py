@@ -10,7 +10,7 @@ from typing import NamedTuple
 import pytest
 
 from simplibs.serialize import SerializationError, register_type
-from simplibs.serialize.logic.serializer._classes import SerializeContext
+from simplibs.serialize.logic.serializer._types import SerializeContext
 from simplibs.serialize.logic.serializer._encoders import encode_structure, encode_value
 
 

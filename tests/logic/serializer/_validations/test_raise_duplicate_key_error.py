@@ -13,8 +13,6 @@ _LOCATIONS = [
 @pytest.mark.parametrize("location, label", _LOCATIONS)
 @pytest.mark.parametrize("key", ["1", "name"])
 def test_raise_duplicate_key_error_contract(subtests, key, location, label) -> None:
-    """Verify raise_duplicate_key_error produces a well-formed SerializationError card."""
-
     def raising_wrapper(target_location):
         raise_duplicate_key_error(target_location, key)
 

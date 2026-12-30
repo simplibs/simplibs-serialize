@@ -1,3 +1,4 @@
+import dataclasses
 from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Annotated, Any, Generic, TypeVar
@@ -6,7 +7,7 @@ import pytest
 
 from simplibs.serialize import DeserializationError, serialized_field
 from simplibs.serialize.logic.deserializer._builders import build_dataclass_value, build_value
-from simplibs.serialize.logic.deserializer._classes import DeserializeContext
+from simplibs.serialize.logic.deserializer._types import DeserializeContext
 
 
 T = TypeVar("T")
@@ -374,3 +375,54 @@ def test_a_library_error_raised_by_the_constructor_passes_through_unchanged():
         _build({"value": 1}, RaisingCard)
 
     assert caught.value is _CARD
+
+
+# ---------- keys before values, shared names, InitVar ----------
+
+def _card(data, annotation, **options) -> str:
+    from simplibs.serialize import DeserializationError, deserialize
+
+    with pytest.raises(DeserializationError) as caught:
+        deserialize(data, annotation, **options)
+    return caught.value.error_name
+
+
+def test_no_value_is_built_when_the_keys_do_not_fit() -> None:
+    from typing import Annotated
+
+    seen = []
+
+    @dataclasses.dataclass
+    class Watched:
+        value: Annotated[int, lambda number: seen.append(number) or True]
+
+    assert _card({"value": 1, "extra": 2}, Watched) == "DESERIALIZE_UNKNOWN_FIELD"
+    assert seen == []
+
+
+def test_two_fields_under_one_name_are_refused() -> None:
+    @dataclasses.dataclass
+    class Twice:
+        a: int = serialized_field(alias="x", default=0)
+        b: int = serialized_field(alias="x", default=0)
+
+    assert _card({"x": 5}, Twice) == "DESERIALIZE_DUPLICATE_FIELD"
+
+
+def test_an_init_var_is_a_card_of_its_own() -> None:
+    from simplibs.serialize import deserialize
+
+    @dataclasses.dataclass
+    class Required:
+        a: int
+        b: dataclasses.InitVar[int]
+
+    @dataclasses.dataclass
+    class Optional_:
+        a: int
+        b: dataclasses.InitVar[int] = 0
+
+    assert _card({"a": 1}, Required) == "DESERIALIZE_INIT_VAR"
+    assert _card({"a": 1, "b": 2}, Optional_) == "DESERIALIZE_INIT_VAR"
+    assert deserialize({"a": 1}, Optional_) == Optional_(1)
+    assert deserialize({"a": 1, "b": 2}, Optional_, strict=False) == Optional_(1)

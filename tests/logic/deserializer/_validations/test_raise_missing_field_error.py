@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import pytest
 from simplibs.exception.testing import assert_exception_function
 from simplibs.serialize import DeserializationError
-from simplibs.serialize.logic._common_helpers import describe_annotation
+from simplibs.serialize.logic.commons import describe_annotation
 from simplibs.serialize.logic.deserializer._validations import raise_missing_field_error
 
 
@@ -27,8 +27,6 @@ _CASES = [
 @pytest.mark.parametrize("location, label", _LOCATIONS)
 @pytest.mark.parametrize("names, listed", _CASES)
 def test_raise_missing_field_error_contract(subtests, names, listed, location, label) -> None:
-    """Verify raise_missing_field_error produces a well-formed DeserializationError card."""
-
     def raising_wrapper(target_location):
         raise_missing_field_error(target_location, User, names)
 

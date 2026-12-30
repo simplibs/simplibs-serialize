@@ -4,7 +4,6 @@ from simplibs.serialize.logic.registry._validations import raise_no_handler_erro
 
 
 def test_raise_no_handler_error_contract(subtests) -> None:
-    """Verify raise_no_handler_error produces a well-formed ParamError card."""
     exc = assert_exception_function(
         subtests,
         raise_no_handler_error,

@@ -4,7 +4,7 @@ from types import MappingProxyType
 import pytest
 
 from simplibs.serialize import SerializationError
-from simplibs.serialize.logic.serializer._classes import SerializeContext
+from simplibs.serialize.logic.serializer._types import SerializeContext
 from simplibs.serialize.logic.serializer._encoders import encode_mapping, encode_value
 
 

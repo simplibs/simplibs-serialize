@@ -7,15 +7,15 @@ _DESIGN_NOTES = """
 
 ## Purpose
 The way back: data and an annotation → a value of that annotation. It never imports the
-way out (`serializer`); what both share is in `logic/_helpers` and `logic/_constants`.
+way out (`serializer`); what both share is in `logic/_commons` and `logic/_constants`.
 
 ## Internal Components Registry
 
 | Component          | Type     | Description                                                              |
 | :----------------- | :------- | :----------------------------------------------------------------------- |
-| `deserialize`      | Function | Builds a value of the given annotation from ..d data.             |
+| `deserialize`      | Function | Builds a value of the given annotation from serialized data.             |
 | `is_deserializable`| Function | Dry run of `deserialize`: True if it would succeed, False otherwise.     |
-| `_classes`         | Package  | `DeserializeContext` — what one `deserialize` call carries along.        |
+| `_types`         | Package  | `DeserializeContext` — what one `deserialize` call carries along.        |
 | `_builders`        | Package  | One builder per kind of annotation, plus the dispatcher.                 |
 | `_helpers`         | Package  | Alias detection, type hints, key candidates, union tie-breaker.          |
 | `_validations`     | Package  | Diagnostic raisers for everything that can go wrong on the way back.     |

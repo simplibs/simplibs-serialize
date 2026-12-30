@@ -26,7 +26,6 @@ def _text(path: Path) -> str:
 
 
 def test_dump_json_file_contract(subtests, tmp_path) -> None:
-    """Verify the execution and construction contract of the DumpJsonFile action."""
     target = tmp_path / "out.json"
     assert_action(
         subtests,

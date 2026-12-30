@@ -52,12 +52,12 @@ traps seriously:
   the **real** conversion and discard the result, so a check can never disagree with the function.
 * **Extensible in one place.** `register_type` teaches the library a type of your own (or replaces
   a built-in one) for both directions, and a handler always wins over the general rule.
-* **Layers that only look left.** `commons` ← `registry`, `fields` ← `serializer`, `deserializer`
+* **Layers that only look left.** `commons`, `_commons`, `_constants` ← `registry`, `fields` ← `serializer`, `deserializer`
   ← `json_io` ← `actions`, `rules` — every layer imports only from those before it, and the
   serializer and the deserializer never import each other.
 
 ```python
-serialize(object())          # -> raises: SERIALIZE_UNSUPPORTED_TYPE at $   — never "<object at 0x...>"
+serialize(object())          # -> raises: SERIALIZE_UNSUPPORTED_TYPE at $   — never "<object at 0x…>"
 deserialize("5", int)        # -> raises: DESERIALIZE_WRONG_TYPE at $       — never a silent cast
 ```
 
@@ -67,6 +67,7 @@ deserialize("5", int)        # -> raises: DESERIALIZE_WRONG_TYPE at $       — 
 
 ```bash
 pip install simplibs-serialize
+pip install "simplibs-serialize[testing]"   # with pytest, for the helper in simplibs.serialize.testing
 ```
 
 Requires Python 3.11+. Runtime dependencies: [`simplibs-exception`](https://pypi.org/project/simplibs-exception/)
@@ -143,16 +144,16 @@ deserialize([{"x": 1, "y": 2}], list[Point])      # -> [Point(x=1, y=2)]
 ### Level 4: Rules and pipelines
 
 ```python
-from simplibs.actions import ForEach
+from simplibs.actions import for_each
 from simplibs.path.actions import CollectFiles
 from simplibs.path.rules import HasSuffix
 from simplibs.serialize.actions import DumpJsonFile, LoadJsonFile
 from simplibs.serialize.rules import IsSerializable
 
 publish = IsSerializable() >> DumpJsonFile(path="out/task.json", sort_keys=True)
-publish(task)                                     # -> Path('<cwd>/out/task.json')
+publish(task)                                     # -> the Path of out/task.json
 
-load_all = CollectFiles(include_filter=HasSuffix(".json")) >> ForEach(LoadJsonFile(annotation=Task))
+load_all = CollectFiles(include_filter=HasSuffix(".json")) >> for_each(action=LoadJsonFile(annotation=Task))
 load_all("out")                                   # -> [Task(...), ...]
 ```
 
@@ -230,9 +231,9 @@ endings) is `simplibs-file`'s. Path first, like everywhere in the ecosystem.
 | Function         | Description / Parameters                                                                                              |
 |------------------|-----------------------------------------------------------------------------------------------------------------------|
 | `to_json`        | An object as JSON text, no trailing newline (`obj`, `indent=2`, `ensure_ascii=False`, `sort_keys=False`, `allow_nan=False`, `default`). |
-| `from_json`      | JSON text (or bytes) to a typed value; a syntax error carries line and column (`json_str`, `annotation`, `strict=True`). |
+| `from_json`      | JSON text (or bytes) to a typed value; a syntax error carries line and column (`json_str`, `annotation`, `strict=True`, `allow_nan=False`). |
 | `dump_json_file` | Converts, then writes atomically; returns the `Path` (`path`, `obj`, `indent`, ..., `trailing_newline=True`, `overwrite=True`, ...). |
-| `load_json_file` | Reads a file and builds a typed value from it (`path`, `annotation`, `strict=True`, `encoding="utf-8-sig"`, `errors`). |
+| `load_json_file` | Reads a file and builds a typed value from it (`path`, `annotation`, `strict=True`, `allow_nan=False`, `encoding="utf-8-sig"`, `errors`). |
 
 ➡️ [README_SERIALIZE_JSON_IO](https://github.com/simplibs/simplibs-serialize/blob/main/docs/logic/README_SERIALIZE_JSON_IO.md)
 
@@ -364,6 +365,7 @@ An argument of the wrong type is a `ValidationError` (via `validate_call`); the 
 | `SERIALIZE_DUPLICATE_KEY`                 | `SerializationError`   | `ValueError` | Two keys (or aliases) become the same text                           |
 | `SERIALIZE_HANDLER_FAILED`                | `SerializationError`   | `ValueError` | A handler or `default` raised an exception                           |
 | `SERIALIZE_TOO_DEEP`                      | `SerializationError`   | `ValueError` | Nesting beyond the interpreter's limit                               |
+| `SERIALIZE_NUMBER_TOO_LARGE`              | `SerializationError`   | `ValueError` | An integer has too many digits to be written as text                 |
 | `DESERIALIZE_WRONG_TYPE`                  | `DeserializationError` | `TypeError`  | The data is not the kind the annotation asks for                     |
 | `DESERIALIZE_UNSUPPORTED_ANNOTATION`      | `DeserializationError` | `TypeError`  | The annotation is not one the library can build                      |
 | `DESERIALIZE_UNION_NO_MATCH`              | `DeserializationError` | `TypeError`  | No member of a union fits                                            |
@@ -375,9 +377,13 @@ An argument of the wrong type is a `ValidationError` (via `validate_call`); the 
 | `DESERIALIZE_RULE_FAILED`                 | `DeserializationError` | `ValueError` | A rule of `Annotated` returned `False`                               |
 | `DESERIALIZE_INVALID_KEY`                 | `DeserializationError` | `ValueError` | No form of a key text fits the key annotation                        |
 | `DESERIALIZE_KEY_COLLISION`               | `DeserializationError` | `ValueError` | Two key texts become one key                                         |
+| `DESERIALIZE_DUPLICATE_FIELD`             | `DeserializationError` | `ValueError` | Two fields of a dataclass are read from one key                      |
+| `DESERIALIZE_INIT_VAR`                    | `DeserializationError` | `ValueError` | The dataclass needs an `InitVar`, which is not supported             |
 | `DESERIALIZE_BUILD_FAILED`                | `DeserializationError` | `ValueError` | A constructor, a handler or a rule raised an exception               |
 | `DESERIALIZE_DATA_TOO_DEEP`               | `DeserializationError` | `ValueError` | Data nested beyond the interpreter's limit                           |
 | `DESERIALIZE_INVALID_JSON`                | `DeserializationError` | `ValueError` | `from_json` meets text that is not valid JSON                        |
+| `DESERIALIZE_DUPLICATE_JSON_KEY`          | `DeserializationError` | `ValueError` | One JSON object repeats a key and `strict=True`                  |
+| `DESERIALIZE_NON_FINITE_NUMBER`           | `DeserializationError` | `ValueError` | `from_json` meets `NaN` or `Infinity` and `allow_nan=False`      |
 | `SERIALIZE_REGISTER_NO_HANDLER`           | `ParamError`           | `ValueError` | `register_type` gets neither `to_func` nor `from_func`               |
 | `SERIALIZE_REGISTER_NOT_A_TYPE`           | `ParamError`           | `TypeError`  | `type_` is not a class, an annotation or a `NewType`                 |
 | `SERIALIZE_REGISTER_UNHASHABLE_TYPE`      | `ParamError`           | `TypeError`  | `type_` is not hashable                                              |
@@ -395,7 +401,7 @@ The names of the two rule errors follow the naming of rules in `simplibs-rules`,
 ## 🔗 Related libraries
 
 * **[`simplibs-file`](https://pypi.org/project/simplibs-file/)** — text and bytes on disk; `dump_json_file` and `load_json_file` are built on its `write_json` and `read_json`.
-* **[`simplibs-path`](https://pypi.org/project/simplibs-path/)** — the paths themselves, and the scanners that feed `ForEach(LoadJsonFile(...))`.
+* **[`simplibs-path`](https://pypi.org/project/simplibs-path/)** — the paths themselves, and the scanners that feed `for_each(action=LoadJsonFile(...))`.
 * **[`simplibs-rules`](https://pypi.org/project/simplibs-rules/)** — the `Rule` engine behind `simplibs.serialize.rules`.
 * **[`simplibs-actions`](https://pypi.org/project/simplibs-actions/)** — the `Action` abstraction and containers behind `simplibs.serialize.actions`.
 * **[`simplibs-validate`](https://pypi.org/project/simplibs-validate/)** — `@validate_call`, which validates every function argument here, and the rule checks of `Annotated`.

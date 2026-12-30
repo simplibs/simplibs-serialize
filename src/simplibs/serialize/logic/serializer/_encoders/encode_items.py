@@ -1,8 +1,8 @@
 from collections.abc import Sequence, Set
 from typing import Any
 # Outers
-from ..._common_helpers import Location
-from .._classes import SerializeContext
+from ..._commons import Location, raise_number_too_large_error
+from .._types import SerializeContext
 from .._helpers import sort_items
 
 
@@ -30,7 +30,10 @@ def encode_items(
 
     # 2. A set has no order of its own, so it is given one
     if isinstance(obj, Set):
-        return sort_items(items)
+        try:
+            return sort_items(items)
+        except ValueError as caught:
+            raise_number_too_large_error(location, caught)
 
     # 3. A sequence keeps the order it has
     return items

@@ -15,7 +15,7 @@ _DESIGN_NOTES = """
 # LoadJsonFile — Action Over `load_json_file`
 
 ## Purpose
-`ForEach(LoadJsonFile(annotation=Config))` over a list of paths — each file
+`for_each(action=LoadJsonFile(annotation=Config))` over a list of paths — each file
 becomes a typed object, with its rules checked.
 
 ## Shape

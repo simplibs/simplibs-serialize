@@ -4,7 +4,7 @@ from simplibs.validate import validate_call
 from ...annotations import TargetType
 # Inners
 from ._builders import build_value
-from ._classes import DeserializeContext
+from ._types import DeserializeContext
 from ._validations import raise_data_too_deep_error
 # Annotations
 T = TypeVar("T")
@@ -23,7 +23,7 @@ def deserialize(
     *,
     strict: bool = True,
 ) -> Any:
-    """Build a value of the given type from ..d data.
+    """Build a value of the given type from serialized data.
 
     Args:
         data: The serialized data (from `serialize`, or any JSON-decoded structure).

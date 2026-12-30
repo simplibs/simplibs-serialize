@@ -172,7 +172,7 @@ checks.
 
 **Parameters:**
 
-* `annotation` (*TargetType*): The type the data has to fit. Not checked: any annotation is acceptable to the rule, an unsupported one simply never fits.
+* `annotation` (*TargetType*): The type the data has to fit. Not checked: an unsupported annotation is a mistake in the code, so its `DeserializationError` comes out of `is_valid` instead of `False`.
 * `strict` (*bool*, keyword-only, default `True`): The same switch `deserialize` takes. Not a `bool` is a `ParamError`.
 
 **`describe()`:** `"data for <annotation>"` — the annotation is described in the same words the failure cards use.
@@ -194,7 +194,8 @@ IsDeserializable(Point, strict="no")                                # -> raises:
 
 **Notes.** The rule wraps `is_deserializable` and its card carries the real
 `DeserializationError` as the cause — the data is built once more to find out exactly what is wrong
-and where. The how-to-fix hint offers `strict=False` for the unknown-keys case. Error names:
+and where. The how-to-fix hint offers `strict=False` for the unknown-keys case. An annotation
+nothing can build is not invalid data: it raises `DESERIALIZE_UNSUPPORTED_ANNOTATION`. Error names:
 `IS_DESERIALIZABLE_ERROR`, `RULE_PARAM_INVALID`.
 
 <details>

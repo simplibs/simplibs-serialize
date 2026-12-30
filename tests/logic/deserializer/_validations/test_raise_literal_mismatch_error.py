@@ -21,8 +21,6 @@ _CASES = [
 @pytest.mark.parametrize("location, label", _LOCATIONS)
 @pytest.mark.parametrize("annotation, data, allowed", _CASES)
 def test_raise_literal_mismatch_error_contract(subtests, annotation, data, allowed, location, label) -> None:
-    """Verify raise_literal_mismatch_error produces a well-formed DeserializationError card."""
-
     def raising_wrapper(target_location):
         raise_literal_mismatch_error(target_location, annotation, data)
 

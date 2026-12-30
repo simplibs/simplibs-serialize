@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 import pytest
 from simplibs.exception import ParamError
 
-from simplibs.serialize import is_deserializable, serialized_field
+from simplibs.serialize import DeserializationError, is_deserializable, serialized_field
 
 
 @dataclass
@@ -54,7 +54,6 @@ def test_true_for_data_that_fits(data, annotation):
         pytest.param("c", Literal["a", "b"], id="literal_mismatch"),
         pytest.param(None, int | str, id="union_without_a_match"),
         pytest.param("not a date", date, id="text_that_is_no_date"),
-        pytest.param(1, complex, id="unsupported_annotation"),
     ],
 )
 def test_false_for_data_that_does_not_fit(data, annotation):
@@ -79,3 +78,18 @@ def test_false_for_data_nested_beyond_the_limit():
 def test_a_param_error_is_a_bug_in_the_class_and_passes_through():
     with pytest.raises(ParamError):
         is_deserializable({"value": 1}, BrokenOptions)
+
+
+@pytest.mark.parametrize(
+    "data, annotation",
+    [
+        pytest.param(1, complex, id="root"),
+        pytest.param([1], list[complex], id="item"),
+        pytest.param({"1": 1}, dict[complex, int], id="key"),
+    ],
+)
+def test_an_unsupported_annotation_is_an_error_and_not_a_no(data, annotation):
+    with pytest.raises(DeserializationError) as caught:
+        is_deserializable(data, annotation)
+
+    assert caught.value.error_name == "DESERIALIZE_UNSUPPORTED_ANNOTATION"

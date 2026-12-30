@@ -1,7 +1,7 @@
 from typing import Any
 # Outers
-from ..._common_helpers import Location
-from .._classes import SerializeContext
+from ..._commons import Location, raise_number_too_large_error
+from .._types import SerializeContext
 from .._validations import raise_unsupported_key_error
 
 
@@ -39,7 +39,10 @@ def encode_mapping_key(
     if isinstance(encoded, bool):
         return "true" if encoded else "false"
     if isinstance(encoded, (int, float)):
-        return repr(encoded)
+        try:
+            return repr(encoded)
+        except ValueError as caught:
+            raise_number_too_large_error(location, caught)
 
     # 5. A list or a dict (for example a tuple) cannot be a key
     raise_unsupported_key_error(location, key)

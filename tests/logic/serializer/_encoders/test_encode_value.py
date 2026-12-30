@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import pytest
 
 from simplibs.serialize import SerializationError, register_type
-from simplibs.serialize.logic.serializer._classes import SerializeContext
+from simplibs.serialize.logic.serializer._types import SerializeContext
 from simplibs.serialize.logic.serializer._encoders import encode_value
 
 

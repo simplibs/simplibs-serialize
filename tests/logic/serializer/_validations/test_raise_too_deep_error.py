@@ -4,7 +4,6 @@ from simplibs.serialize.logic.serializer._validations import raise_too_deep_erro
 
 
 def test_raise_too_deep_error_contract(subtests) -> None:
-    """Verify raise_too_deep_error produces a well-formed SerializationError card."""
     exc = assert_exception_function(
         subtests,
         raise_too_deep_error,

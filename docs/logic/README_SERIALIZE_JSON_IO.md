@@ -52,9 +52,10 @@ swap, the encoding, the line ending, `overwrite`) is its business, and a fix the
 * **A BOM is not part of the JSON.** `from_json` drops a byte-order mark at the start of a `str`
   (bytes are handled by `json.loads` itself); `load_json_file` reads with `utf-8-sig` by default,
   so a file saved with a BOM by an editor just works.
-* **`NaN` and `Infinity` are read.** `json.loads` accepts them and so does this package — the same
-  leniency as `read_json`. A `float` field takes them; an `Annotated` rule decides whether that is
-  acceptable.
+* **`NaN` and `Infinity` need `allow_nan=True`.** They are not valid JSON, so the readers refuse them
+  by default, exactly as the writers and `read_json` do.
+* **A repeated key follows `strict`.** `{"a": 1, "a": 2}` would silently lose a value, so it is an
+  error; with `strict=False` the last one wins.
 * **Two kinds of failure.** A text that is not JSON fails first (`DESERIALIZE_INVALID_JSON`, with
   line and column); JSON that does not fit the type fails in `deserialize`, with the location of the
   bad value. For a *file*, a content that is not valid text or JSON is reported by `read_json`
@@ -114,7 +115,7 @@ text and not a file.
 
 ```python
 to_json({"name": "Čech", "n": [1, 2]}, indent=None)     # -> '{"name": "Čech", "n": [1, 2]}'
-to_json({"name": "Čech"}, indent=None, ensure_ascii=True)  # -> '{"name": "\\u010dech"}'
+to_json({"name": "Čech"}, indent=None, ensure_ascii=True)  # -> '{"name": "\\u010cech"}'
 to_json({"b": 1, "a": 2}, indent=None, sort_keys=True)  # -> '{"a": 2, "b": 1}'
 to_json({1, 2, 3})                                      # -> '[\n  1,\n  2,\n  3\n]'
 to_json(float("nan"))                                   # -> raises: SERIALIZE_NON_FINITE_NUMBER
@@ -155,7 +156,8 @@ Reads JSON text and builds a value of the given type from it — the text-in cou
 
 * `json_str` (*str | bytes*): The JSON text (or UTF-8 bytes).
 * `annotation` (*TargetType*): What to build: a class, `list[Point]`, `dict[str, int]`, …
-* `strict` (*bool*, keyword-only, default `True`): As for `deserialize`: unknown keys are an error.
+* `strict` (*bool*, keyword-only, default `True`): As for `deserialize`: unknown keys are an error. A key repeated in one JSON object is an error too.
+* `allow_nan` (*bool*, keyword-only, default `False`): If `False`, `NaN` and `Infinity` are an error.
 
 **Returns:**
 
@@ -164,6 +166,8 @@ Reads JSON text and builds a value of the given type from it — the text-in cou
 **Raises:**
 
 * `DeserializationError` (`DESERIALIZE_INVALID_JSON`): The text is not valid JSON (the card has the line and column), is nested too deep to read, or cannot be read as JSON.
+* `DeserializationError` (`DESERIALIZE_DUPLICATE_JSON_KEY`): One object repeats a key and `strict=True`.
+* `DeserializationError` (`DESERIALIZE_NON_FINITE_NUMBER`): The text holds `NaN` or `Infinity` and `allow_nan=False`.
 * `DeserializationError`: The JSON does not fit the annotation — as for `deserialize`.
 * `ParamError` (`SERIALIZE_INVALID_FIELD_OPTIONS`): A dataclass field carries broken `metadata` options.
 
@@ -175,6 +179,9 @@ from_json("[1, 2, 3]", list[int])              # -> [1, 2, 3]
 from_json(b'{"x": 1, "y": 2}', Point)          # -> Point(x=1, y=2)    (bytes are fine)
 from_json("\ufeff[1]", list[int])              # -> [1]                (a BOM is dropped)
 
+from_json('{"x": 1, "x": 2, "y": 3}', Point)   # -> raises: DESERIALIZE_DUPLICATE_JSON_KEY
+from_json("NaN", float)                        # -> raises: DESERIALIZE_NON_FINITE_NUMBER
+from_json("NaN", float, allow_nan=True)        # -> nan
 from_json('{"x": 1,}', Point)                  # -> raises: DESERIALIZE_INVALID_JSON  at line 1, column 9
 from_json('{"x": "a", "y": 2}', Point)         # -> raises: DESERIALIZE_WRONG_TYPE    at $.x
 ```
@@ -187,7 +194,13 @@ if isinstance(json_str, str):
 
 # 2. Parse; a syntax error becomes a card with a position and an excerpt
 try:
-    data = json.loads(json_str)
+    data = json.loads(
+        json_str,
+        parse_constant=None if allow_nan else raise_non_finite_json_error,
+        object_pairs_hook=build_unique_object if strict else None,
+    )
+except DeserializationError:
+    raise
 except (ValueError, RecursionError) as caught:
     raise_invalid_json_error(json_str, caught)
 
@@ -286,7 +299,8 @@ Reads a JSON file and builds a value of the given type from it.
 
 * `path` (*PathLike*): The JSON file.
 * `annotation` (*TargetType*): What to build: a class, `list[Point]`, `dict[str, int]`, …
-* `strict` (*bool*, keyword-only, default `True`): As for `deserialize`: unknown keys are an error.
+* `strict` (*bool*, keyword-only, default `True`): As for `deserialize`: unknown keys are an error. A key repeated in one JSON object is an error too.
+* `allow_nan` (*bool*, keyword-only, default `False`): If `False`, `NaN` and `Infinity` are an error.
 * `encoding` (*EncodingName*, keyword-only, default `"utf-8-sig"`): The text encoding. The default tolerates a BOM.
 * `errors` (*EncodingErrors*, keyword-only, default `"strict"`): How to treat bytes the encoding cannot decode.
 
@@ -297,7 +311,7 @@ Reads a JSON file and builds a value of the given type from it.
 **Raises:**
 
 * `DeserializationError`: The JSON does not fit the annotation — the card names the location of the bad value.
-* `ConversionError`: The file is not valid text or valid JSON (from `read_json`).
+* `ConversionError`: The file is not valid text or valid JSON, repeats a key (`strict=True`) or holds `NaN` (`allow_nan=False`), all from `read_json`.
 * `NotFoundError`, `StateError`, `AccessError`: As for `read_json` — a missing file, a directory, a refused read.
 * `ParamError` (`SERIALIZE_INVALID_FIELD_OPTIONS`): A dataclass field carries broken `metadata` options.
 
@@ -315,7 +329,13 @@ load_json_file("wrong.json", Config)                  # -> raises: DESERIALIZE_W
 **Under the hood:**
 ```python
 # 1. Reading and parsing — BOM, encoding, syntax errors with a position — is `read_json`
-data = read_json(path, encoding=encoding, errors=errors)
+data = read_json(
+    path,
+    encoding=encoding,
+    errors=errors,
+    allow_nan=allow_nan,
+    reject_duplicate_keys=strict,
+)
 
 # 2. Build the value
 return deserialize(data, annotation, strict=strict)
@@ -330,12 +350,15 @@ return deserialize(data, annotation, strict=strict)
 
 ### Errors of this package
 
-The package adds exactly one error of its own; everything else is passed through from
+The package adds a few errors of its own; everything else is passed through from
 [`serialize`](README_SERIALIZE_SERIALIZER.md#errors-of-this-package),
 [`deserialize`](README_SERIALIZE_DESERIALIZER.md#errors-of-this-package) or `simplibs-file`.
 
 | Error name                 | Class                  | Wraps        | Raised by   | When                                                               |
 |----------------------------|------------------------|--------------|-------------|--------------------------------------------------------------------|
+| `SERIALIZE_NUMBER_TOO_LARGE` | `SerializationError` | `ValueError` | `to_json` | An integer has more digits than the interpreter converts to text |
+| `DESERIALIZE_DUPLICATE_JSON_KEY` | `DeserializationError` | `ValueError` | `from_json` | One object repeats a key and `strict=True` |
+| `DESERIALIZE_NON_FINITE_NUMBER` | `DeserializationError` | `ValueError` | `from_json` | `NaN` or `Infinity` and `allow_nan=False` |
 | `DESERIALIZE_INVALID_JSON` | `DeserializationError` | `ValueError` | `from_json` | The text is not valid JSON (line and column named), nested too deep, or unreadable as JSON |
 
 [▲ Back to top](#-table-of-contents)

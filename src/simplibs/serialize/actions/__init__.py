@@ -70,4 +70,8 @@ exactly like the actions of the other libraries.
 | `DumpJsonFile`   | Action | Object in, written to the configured path; the `Path` out.     |
 | `LoadJsonFile`   | Action | Path in, the file's content built into the configured type out. |
 | `DumpJsonFileTo` | Action | Path in, the configured object written there; the `Path` out.  |
+| `convert`        | Folder | `Serialize`, `Deserialize`.                                    |
+| `text`           | Folder | `ToJson`, `FromJson`.                                          |
+| `files`          | Folder | `DumpJsonFile`, `LoadJsonFile`.                                |
+| `destinations`   | Folder | `DumpJsonFileTo`.                                              |
 """

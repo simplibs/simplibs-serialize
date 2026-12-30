@@ -1,7 +1,8 @@
 from typing import Any, NoReturn
 # Outers
 from ....exceptions import DeserializationError
-from ..._common_helpers import describe_annotation, format_location, Location
+from ...commons import describe_annotation
+from ..._commons import format_location, Location
 from .._helpers import name_json_type
 
 
@@ -26,7 +27,7 @@ def raise_wrong_type_error(
         value=data,
         problem=f"Got {name_json_type(data)}, but the data should be {wanted}.",
         expected=wanted,
-        how_to_fix=("Correct the data at this location so that it has the shape the type needs.",),
+        how_to_fix="Correct the data at this location so that it has the shape the type needs.",
         exception=TypeError,
     )
 

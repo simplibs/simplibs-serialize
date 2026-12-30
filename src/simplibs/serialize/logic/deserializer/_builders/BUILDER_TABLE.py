@@ -51,7 +51,7 @@ _TABLE: dict[Any, Any] = {
 }
 
 # `ReadOnly` exists from Python 3.13 on
-if hasattr(typing, "ReadOnly"):
+if hasattr(typing, "ReadOnly"):  # pragma: no cover — only one side can run on a given Python version
     _TABLE[typing.ReadOnly] = build_qualified_value
 
 BUILDER_TABLE: Final[Mapping[Any, Any]] = types.MappingProxyType(_TABLE)

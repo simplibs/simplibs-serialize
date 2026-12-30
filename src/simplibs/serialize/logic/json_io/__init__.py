@@ -20,6 +20,7 @@ last step — JSON text, and a JSON file.
 | `dump_json_file` | Function | Python object → JSON file (atomic, through `simplibs-file`).     |
 | `load_json_file` | Function | JSON file + annotation → Python object.                          |
 | `_validations`   | Package  | The card for text that is not valid JSON.                        |
+| `_tools` | Folder | The hook that refuses a repeated key. |
 
 ## Files Belong to `simplibs-file`
 Reading, writing, the BOM, the atomic swap, encodings and every file-system

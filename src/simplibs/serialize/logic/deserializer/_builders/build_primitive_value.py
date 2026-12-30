@@ -1,7 +1,7 @@
 from typing import Any
 # Outers
 from ..._constants import JSON_PRIMITIVES
-from ..._common_helpers import Location
+from ..._commons import Location
 from .._validations import raise_build_failed_error, raise_wrong_type_error
 
 

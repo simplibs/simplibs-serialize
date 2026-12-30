@@ -1,7 +1,9 @@
-from typing import Any, TypeVar
+from typing import Any, TypeVar, get_args, get_origin
 # Outers
-from ..._common_helpers import Location
-from .._classes import DeserializeContext
+from ..._commons import Location
+from .._types import DeserializeContext
+from .._helpers import substitute_type_vars, type_var_fallback
+from .._validations import raise_unsupported_annotation_error
 
 
 def build_alias_value(
@@ -22,17 +24,27 @@ def build_alias_value(
         The value built against the underlying annotation.
     """
 
-    # 1. A TypeVar stands for its bound, or for anything
+    # 1. A TypeVar stands for its constraints, its bound, or anything
     if isinstance(annotation, TypeVar):
-        target = annotation.__bound__ if annotation.__bound__ is not None else Any
+        target = type_var_fallback(annotation)
 
-    # 2. A NewType wraps a type; a `type X = ...` alias holds one
+    # 2. A NewType wraps a type
     elif hasattr(annotation, "__supertype__"):
         target = annotation.__supertype__
+
+    # 3. `Pair[int]` — the alias's value with its parameters filled in
+    elif (origin := get_origin(annotation)) is not None:
+        parameters = origin.__type_params__
+        if not all(isinstance(parameter, TypeVar) for parameter in parameters):
+            raise_unsupported_annotation_error(location, annotation)
+        mapping = dict(zip(parameters, get_args(annotation)))
+        target = substitute_type_vars(origin.__value__, mapping)
+
+    # 4. A plain `type X = ...` alias holds its type
     else:
         target = annotation.__value__
 
-    # 3. The same data, the same place
+    # 5. The same data, the same place
     return context.build(data, target, location)
 
 

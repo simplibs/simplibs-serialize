@@ -5,7 +5,7 @@ import pytest
 from simplibs.exception import ParamError
 
 from simplibs.serialize import SerializationError, serialized_field
-from simplibs.serialize.logic.serializer._classes import SerializeContext
+from simplibs.serialize.logic.serializer._types import SerializeContext
 from simplibs.serialize.logic.serializer._encoders import encode_dataclass, encode_value
 
 

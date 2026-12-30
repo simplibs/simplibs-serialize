@@ -1,7 +1,7 @@
 import pytest
 from simplibs.exception.testing import assert_exception_function
 from simplibs.serialize import DeserializationError
-from simplibs.serialize.logic._common_helpers import describe_annotation
+from simplibs.serialize.logic.commons import describe_annotation
 from simplibs.serialize.logic.deserializer._validations import raise_build_failed_error
 
 
@@ -19,7 +19,6 @@ _LOCATIONS = [
     ids=["ValueError", "TypeError"],
 )
 def test_raise_build_failed_error_contract(subtests, caught, annotation, location, label) -> None:
-    """Verify raise_build_failed_error produces a well-formed DeserializationError card."""
     wanted = describe_annotation(annotation)
 
     def raising_wrapper(target_location):

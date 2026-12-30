@@ -56,7 +56,6 @@ def test_keys_keep_their_order_by_default_and_are_sorted_on_request():
 
 
 def test_sort_keys_works_with_keys_of_mixed_types_in_the_original_dict():
-    """After `serialize` every key is text, so sorting cannot fail."""
     assert to_json({2: "a", "b": 1, 1: "c"}, indent=None, sort_keys=True) == '{"1": "c", "2": "a", "b": 1}'
 
 

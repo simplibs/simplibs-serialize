@@ -36,8 +36,6 @@ _OBJECTS = [
 @pytest.mark.parametrize("location, label", _LOCATIONS)
 @pytest.mark.parametrize("obj, type_name", _OBJECTS)
 def test_raise_circular_reference_error_contract(subtests, obj, type_name, location, label) -> None:
-    """Verify raise_circular_reference_error produces a well-formed SerializationError card."""
-
     def raising_wrapper(target_location):
         raise_circular_reference_error(target_location, obj)
 

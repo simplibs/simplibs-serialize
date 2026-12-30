@@ -76,6 +76,9 @@ def dump_json_file(
 
 _DESIGN_NOTES = """
 # dump_json_file — Object to JSON File
+
+## Purpose
+`serialize`, then `write_json`.
 ## Path First
 `write_json(path, data)` and `write_text(path, text)` take the path first, so this
 does too; the draft had the object first like `json.dump(obj, fp)`. One order

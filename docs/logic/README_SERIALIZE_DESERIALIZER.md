@@ -39,7 +39,7 @@ config file stops at the door instead of travelling on into the program.
 | a `NamedTuple`                                                    | an object (by name) or a list (by position) | an instance                    |
 | a `TypedDict`                                                     | an object                              | a plain `dict`                       |
 | any enum, and every type [built in or registered](README_SERIALIZE_REGISTRY.md) (`date`, `UUID`, `Path`, your own) | what its handler reads | the handler's result |
-| `NewType`, a `type` alias, a `TypeVar`                            | what the name stands for               | built as the underlying annotation   |
+| `NewType`, a `type` alias (also generic: `Pair[int]`), a `TypeVar` | what the name stands for              | built as the underlying annotation   |
 | `Final[T]`, `Required[T]`, `NotRequired[T]`, `ReadOnly[T]`        | what `T` reads                         | the value (the wrapper changes nothing) |
 
 Anything else — `Callable[..., int]`, for example — is a `DeserializationError`
@@ -95,8 +95,20 @@ instead of a silently lost value.
   never be built, and the card says so.
 * An `init=False` field **may** be in the data (`serialize` writes it) but is never passed to the
   constructor.
-* A generic dataclass works: `Box[int]` fills `T` with `int`; a bare `Box` leaves `T` to its bound,
-  or `Any`.
+* A generic dataclass works: `Box[int]` fills `T` with `int`, and so does `class IntBox(Box[int])`.
+  A bare `Box` leaves `T` to its constraints, its bound, or `Any`. (A generic `TypedDict` *parent*
+  is followed from Python 3.12.)
+* Two fields read from the same key are an error (`DESERIALIZE_DUPLICATE_FIELD`), as they are for
+  `serialize`.
+* **`InitVar` is not supported.** It is not stored on the instance, so it cannot be written back.
+  One without a default, or one present in strict data, is `DESERIALIZE_INIT_VAR`.
+* **Unions of dataclasses are tried member by member.** A `__post_init__` can therefore run for a
+  member that does not win. In recursive unions (`A | B`, each holding `A | B`) tell the members
+  apart early: strict mode rejects foreign keys before building anything, and with `strict=False`
+  put a `Literal` field such as `kind: Literal["a"]` **first** — otherwise the time may double with
+  every level of the data.
+* **Depth is limited** by the interpreter's recursion limit: with default settings roughly 300 nested
+  containers, fewer for nested classes. Deeper data is `DESERIALIZE_DATA_TOO_DEEP`.
 * A constructor that refuses the values (`__post_init__`, `validate_dataclass`) ends as a card with
   the location; its own exception is the cause.
 
@@ -156,6 +168,7 @@ comes **into** your program.
 * `DeserializationError` (`DESERIALIZE_WRONG_LENGTH`, `DESERIALIZE_INVALID_KEY`, `DESERIALIZE_KEY_COLLISION`): A tuple or `NamedTuple` has the wrong length; a key cannot be read back; two keys become one.
 * `DeserializationError` (`DESERIALIZE_BUILD_FAILED`): A constructor or handler refused the data (its exception is the cause).
 * `DeserializationError` (`DESERIALIZE_UNSUPPORTED_ANNOTATION`): The annotation is not one the library can build.
+* `DeserializationError` (`DESERIALIZE_DUPLICATE_FIELD`, `DESERIALIZE_INIT_VAR`): The dataclass cannot be read: two fields share a key, or it needs an `InitVar`.
 * `DeserializationError` (`DESERIALIZE_DATA_TOO_DEEP`): The data is nested beyond the interpreter's limit.
 * `ParamError` (`SERIALIZE_INVALID_FIELD_OPTIONS`): A dataclass field carries broken `metadata` options.
 
@@ -246,11 +259,12 @@ without a `try/except` around the real call.
 
 **Returns:**
 
-* `bool`: `True` if the data can be built into the annotation, `False` if `deserialize` would raise `DeserializationError`.
+* `bool`: `True` if the data can be built into the annotation, `False` if it does not fit.
 
 **Raises:**
 
 * `ParamError` (`SERIALIZE_INVALID_FIELD_OPTIONS`): A dataclass field carries broken `metadata` options — see the note below.
+* `DeserializationError` (`DESERIALIZE_UNSUPPORTED_ANNOTATION`): Nothing can build the annotation.
 
 **Example usage:**
 
@@ -265,8 +279,9 @@ is_deserializable("5", int)                                # -> False
 **A real run, not a guess.** Like [`is_serializable`](README_SERIALIZE_SERIALIZER.md#is_serializable)
 it performs the full build and discards the result, so it cannot disagree with `deserialize`.
 
-**Only `DeserializationError` means "no".** A broken `metadata` option is a bug in the class
-declaration, not a property of the data, and the `ParamError` passes through.
+**A bug in the code is not a "no".** A broken `metadata` option (`ParamError`) and an annotation
+nothing can build (`DESERIALIZE_UNSUPPORTED_ANNOTATION`) pass through. The annotation is checked
+only where the data reaches it, and an unsupported member of a union is just one failed member.
 
 **Under the hood:**
 ```python
@@ -315,6 +330,7 @@ there is no circular import and each one can be tested with a fake context.
 | `DeserializeContext`                      | `strict` and `build`, the way every builder recurses.                        | every builder              |
 | `BUILDER_TABLE`                           | Origin of an annotation (`list` for `list[int]`) → its builder.              | `build_value`              |
 | `ELEMENT_FACTORIES`, `MAPPING_FACTORIES`  | Origin → how the built items / entries become the container.                 | `build_elements_value`, `build_mapping_value` |
+| `type_var_fallback(variable)`             | What an unfilled `TypeVar` stands for.                                       | alias builder, `substitute_type_vars` |
 | `resolve_type_hints(annotation)`          | The real type of every field, forward references and type variables resolved. | dataclass, `NamedTuple`, `TypedDict` builders |
 | `has_default(field)`                      | Can the field be left out of the constructor call.                           | `build_dataclass_value`    |
 | `key_candidates(text)`                    | The forms a key text can stand for, most literal first.                      | `build_mapping_key`        |
@@ -531,34 +547,26 @@ for allowed in get_args(annotation):
 raise_literal_mismatch_error(location, annotation, data)       # the card lists the allowed values
 ```
 
-**`build_dataclass_value`** is the longest builder, and the order inside it matters — unknown keys
-are reported **first**, because they often explain a missing field:
+**`build_dataclass_value`** is the longest builder, and the order inside it matters — **keys are
+decided before any value is built**. Unknown keys are reported first, because they often explain a
+missing field:
 
 ```python
 cls = annotation if get_origin(annotation) is None else get_origin(annotation)
 hints = resolve_type_hints(annotation)               # forward references, type variables, Annotated kept
 
-for field in dataclasses.fields(cls):
+for field in dataclasses.fields(cls):                # 1. names only
     name, exclude = get_field_options(field)
-    if not field.init:                               # a derived field may be in the data, is never passed in
-        known.add(name)
-        continue
-    if exclude:                                      # not data: it must come from its default
-        if not has_default(field):
-            missing.append(field.name)
-        continue
-    known.add(name)
-    if name in data:
-        kwargs[field.name] = context.build(data[name], hints.get(field.name, Any), (*location, name))
-    elif not has_default(field):
-        missing.append(name)
+    ...                                              # known / missing / present; a shared name is an error
 
-if context.strict:
-    unknown = sorted((key for key in data if key not in known), key=str)
-    if unknown:
-        raise_unknown_field_error(location, annotation, unknown, missing)
+...                                                  # 2. a required (or given) InitVar is a card
+if context.strict and unknown:                       # 3. unknown, then missing
+    raise_unknown_field_error(location, annotation, unknown, missing)
 if missing:
     raise_missing_field_error(location, annotation, missing)
+
+kwargs = {attribute: context.build(data[name], hints.get(attribute, Any), (*location, name))
+          for attribute, name in present}            # 4. only now the values
 
 try:
     return cls(**kwargs)                             # the class may refuse: `__post_init__`, `validate_dataclass`
@@ -571,14 +579,8 @@ except Exception as caught:
 `resolve_type_hints` is the reason forward references and generics work. `get_type_hints` is
 called with `include_extras=True` — its default strips `Annotated[T, rule]` to `T` and would throw
 away every rule on every field — and the type variables of `Box[int]` are then replaced with the
-arguments:
-
-```python
-hints = get_type_hints(cls, include_extras=True)
-parameters = getattr(cls, "__parameters__", ())
-mapping = dict(zip(parameters, get_args(annotation) if origin is not None else ()))
-return {name: substitute_type_vars(hint, mapping) for name, hint in hints.items()}
-```
+arguments. Inherited fields are resolved through `__orig_bases__`, parent by parent, so that
+`class IntBox(Box[int])` keeps its `int`.
 
 **`build_named_tuple_value`** reads both shapes — an object by name (the way `serialize` writes
 it) and a list by position (the way files written by hand often look). A field with a default may
@@ -602,7 +604,8 @@ accounts for `total=False`, `Required` and `NotRequired`, and returns a plain `d
 that were present — which is what a `TypedDict` is at run time.
 
 **`build_alias_value` and `build_qualified_value`** are transparent. A `TypeVar` stands for its
-bound (or `Any`), a `NewType` for its supertype, a `type X = ...` alias for its value; `Final[T]`,
+constraints (`int | str`), its bound, or `Any`; a `NewType` for its supertype, a `type X = ...` alias for its value
+(a subscripted one with its parameters filled in); `Final[T]`,
 `Required[T]`, `NotRequired[T]` and `ReadOnly[T]` say something about the *name*, not about the
 value, so `T` is built. A handler registered for the name itself is found first and wins.
 
@@ -645,6 +648,8 @@ the `value` is the offending data.
 | `DESERIALIZE_RULE_FAILED`            | `ValueError` | `build_annotated_value`                     | A rule of `Annotated` returned `False`                            |
 | `DESERIALIZE_INVALID_KEY`            | `ValueError` | `build_mapping_key`                         | No form of the key text fits the key annotation                   |
 | `DESERIALIZE_KEY_COLLISION`          | `ValueError` | `build_mapping_value`                       | Two key texts become one key                                      |
+| `DESERIALIZE_DUPLICATE_FIELD`        | `ValueError` | `build_dataclass_value`                     | Two fields of a dataclass are read from one key                   |
+| `DESERIALIZE_INIT_VAR`               | `ValueError` | `build_dataclass_value`                     | The dataclass needs an `InitVar`, or strict data has one          |
 | `DESERIALIZE_BUILD_FAILED`           | `ValueError` | the builders, `build_with_handler`          | A constructor, a subclass, a rule, a handler or a type-hint lookup raised (kept as cause) |
 | `DESERIALIZE_DATA_TOO_DEEP`          | `ValueError` | `deserialize`                               | `RecursionError` — data nested beyond the interpreter's limit     |
 

@@ -1,7 +1,7 @@
 from typing import Any, get_args
 # Outers
-from ..._common_helpers import Location
-from .._classes import DeserializeContext
+from ..._commons import Location
+from .._types import DeserializeContext
 
 
 def build_qualified_value(

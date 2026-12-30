@@ -27,8 +27,6 @@ _VALUES = [
     ids=["AttributeError", "ZeroDivisionError"],
 )
 def test_raise_handler_failed_error_contract(subtests, caught, obj, type_name, location, label) -> None:
-    """Verify raise_handler_failed_error produces a well-formed SerializationError card."""
-
     def raising_wrapper(target_location):
         raise_handler_failed_error(target_location, obj, caught)
 

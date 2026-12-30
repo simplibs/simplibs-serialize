@@ -58,7 +58,6 @@ def _assert_card(subtests, json_str, caught, *, problem, value) -> BaseException
 
 @pytest.mark.parametrize("json_str", _TEXTS)
 def test_raise_invalid_json_error_syntax_error_in_text(subtests, json_str) -> None:
-    """A syntax error in text reports the line, the column and the text around the spot."""
     caught = _syntax_error(json_str)
 
     exc = _assert_card(
@@ -74,7 +73,6 @@ def test_raise_invalid_json_error_syntax_error_in_text(subtests, json_str) -> No
 
 
 def test_raise_invalid_json_error_syntax_error_in_bytes(subtests) -> None:
-    """Bytes get the same position in the message, but no excerpt of the text."""
     json_bytes = b"{'a': 1}"
     caught = _syntax_error(json_bytes)
 
@@ -88,7 +86,6 @@ def test_raise_invalid_json_error_syntax_error_in_bytes(subtests) -> None:
 
 
 def test_raise_invalid_json_error_bad_utf8_bytes(subtests) -> None:
-    """Bytes that are not UTF-8 have no position, only a reason."""
     json_bytes = b'"\xff"'
     try:
         json_bytes.decode("utf-8")
@@ -107,7 +104,6 @@ def test_raise_invalid_json_error_bad_utf8_bytes(subtests) -> None:
 
 
 def test_raise_invalid_json_error_too_deep(subtests) -> None:
-    """Text nested beyond the interpreter's limit gets its own wording."""
     caught = RecursionError("maximum recursion depth exceeded")
 
     _assert_card(

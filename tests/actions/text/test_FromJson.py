@@ -16,7 +16,6 @@ class Point:
 
 
 def test_from_json_contract(subtests) -> None:
-    """Verify the execution and construction contract of the FromJson action."""
     assert_action(
         subtests,
         FromJson(annotation=Point),

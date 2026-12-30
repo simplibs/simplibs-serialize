@@ -1,8 +1,8 @@
 import dataclasses
 from typing import Any
 # Outers
-from ..._common_helpers import get_field_options, Location
-from .._classes import SerializeContext
+from ..._commons import get_field_options, Location
+from .._types import SerializeContext
 from .._validations import raise_duplicate_key_error
 
 

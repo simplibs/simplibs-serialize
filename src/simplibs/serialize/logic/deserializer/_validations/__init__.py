@@ -1,5 +1,7 @@
 from .raise_build_failed_error import raise_build_failed_error
 from .raise_data_too_deep_error import raise_data_too_deep_error
+from .raise_duplicate_field_error import raise_duplicate_field_error
+from .raise_init_var_error import raise_init_var_error
 from .raise_invalid_key_error import raise_invalid_key_error
 from .raise_key_collision_error import raise_key_collision_error
 from .raise_literal_mismatch_error import raise_literal_mismatch_error
@@ -30,6 +32,8 @@ value), `value`, `problem`, `expected`, `how_to_fix`, `exception`.
 | `raise_wrong_length_error`           | Function | A tuple or `NamedTuple` of the wrong length.              |
 | `raise_missing_field_error`          | Function | A required field or key is absent.                        |
 | `raise_unknown_field_error`          | Function | A key the class does not have (strict).                   |
+| `raise_duplicate_field_error`        | Function | Two fields are read from the same key.                    |
+| `raise_init_var_error`               | Function | The class needs an `InitVar`.                             |
 | `raise_key_collision_error`          | Function | Two keys of the data became one key of the mapping.       |
 | `raise_build_failed_error`           | Function | A handler or a constructor raised.                        |
 | `raise_union_no_match_error`         | Function | No member of a union fits.                                |
@@ -41,5 +45,5 @@ value), `value`, `problem`, `expected`, `how_to_fix`, `exception`.
 
 ## Which Error Class
 Everything that is wrong with the data is a `DeserializationError`. The one mistake in
-the code (a dataclass field's `metadata`) is a `ParamError` from `logic/_helpers`.
+the code (a dataclass field's `metadata`) is a `ParamError` from `logic/_commons`.
 """

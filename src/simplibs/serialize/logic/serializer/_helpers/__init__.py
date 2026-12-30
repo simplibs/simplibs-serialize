@@ -1,19 +1,17 @@
-from .sort_items import sort_items
-from .to_primitive import to_primitive
+from ._tools import sort_items
+from ._tools import to_primitive
 
 
 _DESIGN_NOTES = """
 # Serializer Helpers Sub-Package
 
 ## Purpose
-Small private helpers of the way out: the pieces that are not a decision of their own.
-What both directions need (`format_location`, `get_field_options`, ...) is in
-`logic/_helpers`.
+Everything that serves the main logic of `serializer/` and is not a builder, an encoder, a
+shape or a check. The rest of the domain imports from here.
 
 ## Internal Components Registry
 
-| Component      | Type     | Description                                                |
-| :------------- | :------- | :--------------------------------------------------------- |
-| `sort_items`   | Function | Puts converted set items in a fixed order.                 |
-| `to_primitive` | Function | The plain `str` / `int` / `float` inside a subclass of one. |
+| Component | Type   | Description                                  |
+| :-------- | :----- | :------------------------------------------- |
+| `_tools`  | Folder | The small functions the logic calls.         |
 """

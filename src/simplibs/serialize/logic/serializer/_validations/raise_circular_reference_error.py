@@ -1,7 +1,7 @@
 from typing import Any, NoReturn
 # Outers
 from ....exceptions import SerializationError
-from ..._common_helpers import format_location, Location
+from ..._commons import format_location, Location
 
 
 def raise_circular_reference_error(

@@ -1,5 +1,5 @@
 from .BUILDER_TABLE import BUILDER_TABLE
-from .constants import ELEMENT_FACTORIES, MAPPING_FACTORIES
+from ._constants import ELEMENT_FACTORIES, MAPPING_FACTORIES
 from .build_alias_value import build_alias_value
 from .build_annotated_value import build_annotated_value
 from .build_dataclass_value import build_dataclass_value
@@ -47,4 +47,5 @@ builder; the rest do the work. Every builder has the same signature:
 | `build_dataclass_value`   | Function | Dataclasses, also generic ones.                                     |
 | `build_named_tuple_value` | Function | `NamedTuple`, from an object or a list.                             |
 | `build_typed_dict_value`  | Function | `TypedDict`, required and optional keys.                            |
+| `_constants`              | Folder   | The two tables of container factories.                              |
 """

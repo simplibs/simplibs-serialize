@@ -3,9 +3,9 @@ from collections.abc import Mapping, Sequence, Set, ValuesView
 from typing import Any
 # Outers
 from ..._constants import JSON_PRIMITIVES
-from ..._common_helpers import is_named_tuple, Location
+from ..._commons import is_named_tuple, Location
 from ...registry import find_to_handler
-from .._classes import SerializeContext
+from .._types import SerializeContext
 from .._helpers import to_primitive
 from .._validations import raise_unsupported_type_error
 # Inners

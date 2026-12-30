@@ -7,7 +7,7 @@ from simplibs.rules import IsTyping
 
 from simplibs.serialize import DeserializationError
 from simplibs.serialize.logic.deserializer._builders import build_annotated_value, build_value
-from simplibs.serialize.logic.deserializer._classes import DeserializeContext
+from simplibs.serialize.logic.deserializer._types import DeserializeContext
 
 
 def _positive(value) -> bool:

@@ -40,7 +40,7 @@ writes one, so it is a private helper.
 * [`FromHandler`](#fromhandler)
 * [`TargetType`](#targettype)
 
-[⬅️ Back to main README](../README.md#-types-for-your-signatures)
+[⬅️ Back to main README](../README.md#️-types-for-your-signatures)
 
 ---
 
@@ -168,4 +168,4 @@ TargetType: TypeAlias = Any
 
 ---
 
-[⬅️ Back to main README](../README.md#-types-for-your-signatures)
+[⬅️ Back to main README](../README.md#️-types-for-your-signatures)

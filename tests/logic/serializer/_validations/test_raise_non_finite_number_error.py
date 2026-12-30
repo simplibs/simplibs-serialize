@@ -17,8 +17,6 @@ _LOCATIONS = [
     ids=["nan", "inf", "minus_inf"],
 )
 def test_raise_non_finite_number_error_contract(subtests, number, location, label) -> None:
-    """Verify raise_non_finite_number_error produces a well-formed SerializationError card."""
-
     def raising_wrapper(target_location):
         raise_non_finite_number_error(target_location, number)
 

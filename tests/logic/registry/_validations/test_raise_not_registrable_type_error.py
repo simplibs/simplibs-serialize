@@ -6,8 +6,6 @@ from simplibs.serialize.logic.registry._validations import raise_not_registrable
 
 @pytest.mark.parametrize("type_", ["Point", 42, 3.5], ids=["text", "integer", "float"])
 def test_raise_not_registrable_type_error_contract(subtests, type_) -> None:
-    """Verify raise_not_registrable_type_error produces a well-formed ParamError card."""
-
     def raising_wrapper(target):
         raise_not_registrable_type_error(target)
 

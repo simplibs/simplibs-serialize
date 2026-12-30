@@ -1,7 +1,7 @@
 import pytest
 from simplibs.exception.testing import assert_exception_function
 from simplibs.serialize import DeserializationError
-from simplibs.serialize.logic._common_helpers import describe_annotation
+from simplibs.serialize.logic.commons import describe_annotation
 from simplibs.serialize.logic.deserializer._validations import raise_invalid_key_error
 
 
@@ -14,7 +14,6 @@ _LOCATIONS = [
 @pytest.mark.parametrize("location, label", _LOCATIONS)
 @pytest.mark.parametrize("annotation, key", [(int, "abc"), (float, "1,5")], ids=["int", "float"])
 def test_raise_invalid_key_error_contract(subtests, annotation, key, location, label) -> None:
-    """Verify raise_invalid_key_error produces a well-formed DeserializationError card."""
     wanted = describe_annotation(annotation)
 
     def raising_wrapper(target_location):

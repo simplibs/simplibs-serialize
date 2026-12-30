@@ -29,4 +29,5 @@ exactly like the rules of the other libraries.
 | :---------------- | :---- | :---------------------------------------------------------------- |
 | `IsSerializable`  | Class | Rule: the value can be converted by `serialize`.                  |
 | `IsDeserializable`| Class | Rule: the data can be built into the given annotation.            |
+| `_validations`    | Folder | The card for an unusable rule parameter.                          |
 """

@@ -29,5 +29,5 @@ raises one card: `error_name`, `label` (the location of the value), `value`, `pr
 
 ## Which Error Class
 Everything that is wrong with the data is a `SerializationError`. The one mistake in
-the code (a dataclass field's `metadata`) is a `ParamError` from `logic/_helpers`.
+the code (a dataclass field's `metadata`) is a `ParamError` from `logic/_commons`.
 """

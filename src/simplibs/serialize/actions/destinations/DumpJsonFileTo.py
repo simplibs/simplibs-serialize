@@ -16,7 +16,7 @@ _DESIGN_NOTES = """
 
 ## Purpose
 The same default settings written to every path of a list:
-`ForEach(DumpJsonFileTo(obj=Settings()))`.
+`for_each(action=DumpJsonFileTo(obj=Settings()))`.
 
 ## Shape
 Main input: `path`. A path in, the written `Path` out. Sibling of `DumpJsonFile`.

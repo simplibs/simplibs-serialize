@@ -1,7 +1,7 @@
 import pytest
 from simplibs.exception.testing import assert_exception_function
 from simplibs.serialize import DeserializationError
-from simplibs.serialize.logic._common_helpers import describe_annotation
+from simplibs.serialize.logic.commons import describe_annotation
 from simplibs.serialize.logic.deserializer._validations import raise_union_ambiguous_error
 
 
@@ -19,7 +19,6 @@ _CASES = [
 @pytest.mark.parametrize("location, label", _LOCATIONS)
 @pytest.mark.parametrize("annotation, data, matched", _CASES)
 def test_raise_union_ambiguous_error_contract(subtests, annotation, data, matched, location, label) -> None:
-    """Verify raise_union_ambiguous_error produces a well-formed DeserializationError card."""
     fitting = ", ".join(describe_annotation(member) for member in matched)
 
     def raising_wrapper(target_location):

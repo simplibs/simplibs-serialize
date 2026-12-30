@@ -41,7 +41,6 @@ _RULES = [
 @pytest.mark.parametrize("location, label", _LOCATIONS)
 @pytest.mark.parametrize("rule, required", _RULES)
 def test_raise_rule_failed_error_contract(subtests, rule, required, location, label) -> None:
-    """Verify raise_rule_failed_error produces a well-formed DeserializationError card."""
     value = -5
 
     def raising_wrapper(target_location):

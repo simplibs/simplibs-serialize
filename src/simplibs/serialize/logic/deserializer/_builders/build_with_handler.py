@@ -2,7 +2,7 @@ from collections.abc import Callable
 from typing import Any
 # Outers
 from ....exceptions import SerializeError
-from ..._common_helpers import Location
+from ..._commons import Location
 from .._validations import raise_build_failed_error
 
 

@@ -1,11 +1,12 @@
 import typing
-from typing import Any, NewType, TypeVar
+from types import GenericAlias
+from typing import Any, NewType, ParamSpec, TypeVar
 
 import pytest
 
 from simplibs.serialize import DeserializationError, register_type
 from simplibs.serialize.logic.deserializer._builders import build_alias_value, build_value
-from simplibs.serialize.logic.deserializer._classes import DeserializeContext
+from simplibs.serialize.logic.deserializer._types import DeserializeContext
 
 
 UserId = NewType("UserId", int)
@@ -114,3 +115,58 @@ def test_a_handler_registered_for_a_newtype_is_found_before_the_alias_builder():
     register_type(UserId, from_func=lambda data, annotation: ("custom", data))
 
     assert build_value(5, UserId, (), _real_context()) == ("custom", 5)
+
+
+# ---------- generic aliases and constrained variables ----------
+
+@pytest.mark.skipif(not hasattr(typing, "TypeAliasType"), reason="`type` aliases exist from Python 3.12")
+def test_a_subscripted_generic_alias_is_filled_in() -> None:
+    from simplibs.serialize import DeserializationError, deserialize
+
+    item = typing.TypeVar("item")
+    pair = typing.TypeAliasType("pair", list[item], type_params=(item,))
+
+    assert deserialize([1], pair[int]) == [1]
+    with pytest.raises(DeserializationError):
+        deserialize(["a"], pair[int])
+
+
+def test_a_constrained_type_var_allows_only_its_constraints() -> None:
+    from simplibs.serialize import DeserializationError, deserialize
+
+    number = typing.TypeVar("number", int, str)
+
+    assert deserialize([1, "a"], list[number]) == [1, "a"]
+    with pytest.raises(DeserializationError):
+        deserialize([1.5], list[number])
+
+
+def test_a_parameter_that_is_no_type_var_is_refused() -> None:
+    # A stand-in for `type Call[**P] = ...`, so that the branch runs on every Python version
+    class Alias:
+        __type_params__ = (ParamSpec("P"),)
+        __value__ = int
+
+    with pytest.raises(DeserializationError) as caught:
+        build_alias_value(1, GenericAlias(Alias, (int,)), (), _real_context())
+
+    assert caught.value.error_name == "DESERIALIZE_UNSUPPORTED_ANNOTATION"
+
+
+def test_a_subscripted_alias_is_built_from_its_value() -> None:
+    # A stand-in for `type Items[T] = list[T]`, so that the branch runs on every Python version
+    item = TypeVar("item")
+
+    class Alias:
+        __type_params__ = (item,)
+        __value__ = list[item]
+
+    assert build_alias_value([1], GenericAlias(Alias, (int,)), (), _real_context()) == [1]
+
+
+def test_a_plain_alias_is_built_from_its_value() -> None:
+    # A stand-in for `type Number = int`, so that the branch runs on every Python version
+    class Alias:
+        __value__ = int
+
+    assert build_alias_value(1, Alias(), (), _real_context()) == 1

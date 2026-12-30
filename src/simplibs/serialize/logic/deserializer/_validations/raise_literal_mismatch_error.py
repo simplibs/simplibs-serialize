@@ -1,7 +1,7 @@
 from typing import Any, NoReturn, get_args
 # Outers
 from ....exceptions import DeserializationError
-from ..._common_helpers import format_location, Location
+from ..._commons import format_location, Location
 
 
 def raise_literal_mismatch_error(
@@ -25,7 +25,7 @@ def raise_literal_mismatch_error(
         value=data,
         problem=f"{data!r} is not one of the allowed values.",
         expected=f"One of: {allowed}.",
-        how_to_fix=("Use one of the listed values — the type of the value matters (`1` is not `True`).",),
+        how_to_fix="Use one of the listed values — the type of the value matters (`1` is not `True`).",
         exception=ValueError,
     )
 

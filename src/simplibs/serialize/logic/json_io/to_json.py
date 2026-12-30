@@ -4,6 +4,7 @@ from simplibs.validate import validate_call
 # Outers
 from ...annotations import ToHandler
 from ..serializer import serialize
+from .._commons import raise_number_too_large_error
 
 
 @validate_call
@@ -40,18 +41,24 @@ def to_json(
     # 1. Convert to a structure first — anything wrong is found here, with its location
     structure = serialize(obj, default=default, allow_nan=allow_nan)
 
-    # 2. Write it as text; a structure `serialize` made cannot fail here
-    return json.dumps(
-        structure,
-        indent=indent,
-        ensure_ascii=ensure_ascii,
-        sort_keys=sort_keys,
-        allow_nan=allow_nan,
-    )
+    # 2. Write it as text; only an integer over the digit limit can fail here
+    try:
+        return json.dumps(
+            structure,
+            indent=indent,
+            ensure_ascii=ensure_ascii,
+            sort_keys=sort_keys,
+            allow_nan=allow_nan,
+        )
+    except ValueError as caught:
+        raise_number_too_large_error((), caught)
 
 
 _DESIGN_NOTES = """
 # to_json — Object to JSON Text
+
+## Purpose
+`serialize`, then `json.dumps`.
 ## `sort_keys` Is Safe Here
 `json.dumps(sort_keys=True)` fails on a dict with keys of mixed types. After
 `serialize` every key is text, so it cannot fail.

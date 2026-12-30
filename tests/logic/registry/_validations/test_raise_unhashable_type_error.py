@@ -12,8 +12,6 @@ from simplibs.serialize.logic.registry._validations import raise_unhashable_type
     ids=["annotated_with_list", "plain_list"],
 )
 def test_raise_unhashable_type_error_contract(subtests, type_) -> None:
-    """Verify raise_unhashable_type_error produces a well-formed ParamError card."""
-
     def raising_wrapper(target):
         raise_unhashable_type_error(target)
 

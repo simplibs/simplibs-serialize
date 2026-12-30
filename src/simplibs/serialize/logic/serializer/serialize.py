@@ -4,7 +4,7 @@ from simplibs.validate import validate_call
 # Outers
 from ...annotations import ToHandler
 # Inners
-from ._classes import SerializeContext
+from ._types import SerializeContext
 from ._encoders import encode_value
 from ._validations import raise_too_deep_error
 

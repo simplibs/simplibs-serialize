@@ -1,7 +1,8 @@
 from typing import Any, NoReturn
 # Outers
 from ....exceptions import DeserializationError
-from ..._common_helpers import describe_annotation, format_location, Location
+from ...commons import describe_annotation
+from ..._commons import format_location, Location
 
 
 def raise_union_ambiguous_error(

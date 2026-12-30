@@ -17,8 +17,6 @@ _LOCATIONS = [
     ids=["float_spellings", "int_and_bool"],
 )
 def test_raise_key_collision_error_contract(subtests, key, first, second, location, label) -> None:
-    """Verify raise_key_collision_error produces a well-formed DeserializationError card."""
-
     def raising_wrapper(target_location):
         raise_key_collision_error(target_location, key, first, second)
 

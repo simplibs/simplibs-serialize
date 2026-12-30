@@ -22,8 +22,6 @@ _VALUES = [
 @pytest.mark.parametrize("location, label", _LOCATIONS)
 @pytest.mark.parametrize("obj, type_name", _VALUES)
 def test_raise_unsupported_type_error_contract(subtests, obj, type_name, location, label) -> None:
-    """Verify raise_unsupported_type_error produces a well-formed SerializationError card."""
-
     def raising_wrapper(target_location):
         raise_unsupported_type_error(target_location, obj)
 

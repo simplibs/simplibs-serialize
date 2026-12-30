@@ -39,6 +39,9 @@ registration never changes what the library shipped with.
 | `IPv4Address`, `IPv6Address`, `IPv4Network`, `IPv6Network` | text                      | text                                                            |
 | every `Enum` (also `IntEnum`, `StrEnum`, `Flag`)  | the member's **value**             | the value, any JSON kind — the member is rebuilt                |
 
+A `timedelta` travels as a `float` of seconds, so a very large one (centuries and more) may lose
+microseconds.
+
 Each reading handler **guards its own input** — the classes accept more than a JSON value should
 give them: `IPv4Address(5)` is a valid address, `Decimal(1.1)` is
 `1.100000000000000088…`, `timedelta(seconds=True)` is one second. So the *kind* of data is checked
@@ -94,7 +97,7 @@ it never deletes it, because a library that cannot handle datetimes any more wou
 one that uses the default. A type the library knows nothing about is simply forgotten.
 
 Because the table is global, a **test that registers a type must unregister it** — see
-[`assert_round_trip`](../testing/README_SERIALIZE_TESTING.md#assert_round_trip) for a fixture that
+[`assert_round_trip`](../README_SERIALIZE_TESTING.md#assert_round_trip) for a fixture that
 does exactly that.
 
 ## A note on errors

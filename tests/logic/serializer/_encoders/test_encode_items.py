@@ -3,7 +3,7 @@ from enum import Enum
 
 import pytest
 
-from simplibs.serialize.logic.serializer._classes import SerializeContext
+from simplibs.serialize.logic.serializer._types import SerializeContext
 from simplibs.serialize.logic.serializer._encoders import encode_items
 
 
@@ -60,7 +60,6 @@ def test_the_keys_of_a_dict_are_sorted_and_its_values_keep_their_order():
 
 
 def test_a_set_is_sorted_after_conversion():
-    """A set of enum members is ordered by what is written for each, not by the members."""
     context, _ = _context(convert=lambda member: member.value)
 
     assert encode_items({Color.RED, Color.BLUE}, (), context) == ["blue", "red"]

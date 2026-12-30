@@ -2,8 +2,8 @@ from types import NoneType
 from typing import Any
 # Outers
 from ....exceptions import DeserializationError
-from ..._common_helpers import Location
-from .._classes import DeserializeContext
+from ..._commons import Location
+from .._types import DeserializeContext
 from .._helpers import key_candidates
 from .._validations import raise_invalid_key_error
 
@@ -45,7 +45,9 @@ def build_mapping_key(
     for candidate in candidates:
         try:
             return context.build(candidate, annotation, location)
-        except DeserializationError:
+        except DeserializationError as caught:
+            if caught.error_name == "DESERIALIZE_UNSUPPORTED_ANNOTATION":
+                raise
             continue
 
     # 5. No form fits

@@ -6,8 +6,6 @@ from simplibs.serialize.logic.registry._validations import raise_to_func_needs_c
 
 @pytest.mark.parametrize("type_", [list[int], int | None], ids=["subscripted_list", "union"])
 def test_raise_to_func_needs_class_error_contract(subtests, type_) -> None:
-    """Verify raise_to_func_needs_class_error produces a well-formed ParamError card."""
-
     def raising_wrapper(target):
         raise_to_func_needs_class_error(target)
 
