@@ -1,3 +1,4 @@
+import json
 import math
 from dataclasses import dataclass
 from datetime import date
@@ -83,16 +84,21 @@ def test_invalid_bytes_are_an_invalid_json_card():
     assert caught.value.error_name == "DESERIALIZE_INVALID_JSON"
 
 
-# Deeper than the recursion limit of every supported Python (3.12+ counts C recursion separately)
-_DEPTH = 100_000
+# How deep `json.loads` can go depends on the Python version and, from 3.14, on the size of the
+# thread's stack (with an unlimited stack there is no practical limit), so the error is injected
+def test_a_recursion_error_from_the_parser_is_the_same_card(monkeypatch):
+    overflow = RecursionError("maximum recursion depth exceeded")
 
+    def parser_out_of_stack(*args, **kwargs):
+        raise overflow
 
-def test_text_nested_beyond_the_interpreters_limit_is_the_same_card():
+    monkeypatch.setattr(json, "loads", parser_out_of_stack)
+
     with pytest.raises(DeserializationError) as caught:
-        from_json("[" * _DEPTH + "]" * _DEPTH, list)
+        from_json("[[]]", list)
 
     assert caught.value.error_name == "DESERIALIZE_INVALID_JSON"
-    assert isinstance(caught.value.__cause__, RecursionError)
+    assert caught.value.__cause__ is overflow
 
 
 # ---------- valid JSON of the wrong shape ----------

@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.0.1] - 2026-12-31
+
+A maintenance release. The library's code and behavior are the same as in 1.0.0.
+
+### 🐛 Fixed
+
+* A test of `from_json` failed on Python 3.14 with a large thread stack (such as the Ubuntu
+  runners of GitHub Actions): it expected 100,000 nested arrays to exceed the parser's limit.
+  The test now raises the `RecursionError` itself and no longer depends on the machine.
+
+---
+
 ## [1.0.0] - 2026-12-30
 
 The first stable release.
